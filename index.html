@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩낙타, 풀스택 개발자</title>
+<meta name="description" content="화면부터 서버, 데이터베이스와 배포까지 맡는 풀스택 개발자 코딩낙타의 포트폴리오입니다.">
+<meta name="claude:search" content="풀스택 개발자 코딩낙타의 한 페이지 포트폴리오 웹사이트. 노란 천 배경 위에 거대한 검은 입체 글자와 떠 있는 코드 창이 있고, 스크롤하면 검은 낙타가 걸으며 프로젝트 네 개, 기술 스택, 소개, 연락처를 잇는다. Yellow and black scroll-driven developer portfolio with a walking camel.">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFD60A'/%3E%3Cpath d='M3 24C5 15 9 8 13 8s5 7 8 7 3-6 8-7v16z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700;900&family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<style>
+:root{
+  --y:#FFD60A; --y-shade:#C98A00; --y-lit:#FFE74A; --k:#000;
+  --line:#5c4300; --dim:#6b4e00;
+  --display:"Black Han Sans","Gothic A1",sans-serif;
+  --body:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --code:"Nanum Gothic Coding",ui-monospace,Consolas,monospace;
+  --pad:clamp(20px,4vw,72px);
+  --band:21svh;               /* 낙타가 걷는 아래쪽 띠. 글과 화면은 여기로 내려오지 않는다 */
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--y);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--y);color:var(--k);font:500 17px/1.65 var(--body);word-break:keep-all;overflow-x:hidden}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--k);outline-offset:4px}
+::selection{background:#000;color:var(--y)}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+#gl,#fx{position:fixed;left:0;top:0;width:100vw;height:100lvh;pointer-events:none;display:block}
+#gl{z-index:0;opacity:0;transition:opacity .7s ease-out}
+#gl.on{opacity:1}
+#fx{z-index:5}
+
+/* 색 반전 겹치기: 노랑 위에서는 검정, 검정 위에서는 노랑으로 보인다 */
+.nav{position:fixed;z-index:6;left:0;right:0;top:0;padding:clamp(16px,2.6svh,28px) var(--pad);display:flex;justify-content:space-between;align-items:baseline;gap:20px;
+  color:#FFCB00;mix-blend-mode:difference;font-weight:700;font-size:clamp(14px,1.15vw,18px)}
+.nav a{text-decoration:none}
+.nav ul{display:flex;gap:clamp(14px,2.4vw,40px)}
+.nav li a{display:inline-block;padding:6px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .25s}
+.nav li a:hover,.nav li a[aria-current]{background-size:100% 2px}
+.nav :focus-visible{outline-color:var(--y)}
+
+main{position:relative;z-index:2}
+h2,h3.name{font-family:var(--display);font-weight:400;letter-spacing:-.02em}
+
+/* ---------- 첫 화면 ---------- */
+.hero-copy{font-weight:900;font-size:clamp(21px,2.35vw,40px);line-height:1.32;letter-spacing:-.03em}
+.hero-cue{font:700 clamp(14px,1.1vw,17px)/1.4 var(--code)}
+.poster{position:relative}
+.poster svg{display:block;width:100%;height:auto}
+.cws{position:absolute;right:0;bottom:calc(100% - 1.5vw);width:64%;display:flex;gap:1.6vw;align-items:flex-end}
+.cw{flex:1;min-width:0;height:24vh;overflow:hidden;background:#000;color:var(--y);border-radius:8px;outline:2px solid var(--y);outline-offset:-6px;padding:14px 18px;box-shadow:2vw 3vh 4vh rgba(96,56,0,.45);transform:perspective(900px) rotateY(-16deg) rotateZ(2deg)}
+.cw:nth-child(1){transform:perspective(900px) rotateY(18deg) rotateZ(-2deg)}
+.cw b{font:700 14px/1.4 var(--code)}
+.cw pre{margin:8px 0 0;font:700 clamp(11px,.95vw,15px)/1.45 var(--code)}
+.still{display:block;width:min(260px,40vw);height:auto}
+
+/* ---------- 프로젝트 ---------- */
+.summary{font-weight:700;font-size:clamp(17px,1.6vw,25px);line-height:1.45;letter-spacing:-.02em;max-width:22em}
+.facts{display:grid;gap:clamp(12px,2.2svh,24px)}
+.facts dt{font-weight:500;font-size:clamp(13px,1vw,16px);line-height:1.4;margin-bottom:.35em}
+.facts dd{font-weight:900;font-size:clamp(15px,1.25vw,20px);line-height:1.4;letter-spacing:-.02em}
+.tech{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.tech li{background:#000;color:var(--y);font:700 clamp(14px,1.15vw,18px)/1 var(--code);padding:.42em .7em .46em;letter-spacing:0}
+
+.shot{perspective:1700px;position:relative}
+.tilt,.win{transform-style:preserve-3d}
+.win{position:relative;container-type:inline-size;width:100%;height:100%}
+.pane{position:absolute;inset:0;background:#000;border-radius:.7cqw;box-shadow:3vw 4.4vh 5.5vh -.6vh rgba(96,56,0,.5),.7vw 1vh 1.4vh rgba(96,56,0,.38)}
+.ui{position:absolute;inset:0;color:var(--y);font:500 1.7cqw/1.35 var(--body);transform-style:preserve-3d}
+.pc{position:absolute;background:#000}
+.pc>.src{position:absolute;inset:0;z-index:3;background:#000;color:var(--y);font:700 2.3cqw/1.5 var(--code);padding:1.6cqw 1.4cqw;white-space:pre;overflow:hidden;opacity:0;pointer-events:none;border:max(1px,.14cqw) solid var(--y)}
+.s-dep .src{font-size:1.5cqw;padding:1.2cqw 1cqw}
+.mono{font-family:var(--code)}
+.dots{display:flex;gap:.7cqw}
+.dots i{width:1.05cqw;height:1.05cqw;border-radius:50%;border:max(1px,.16cqw) solid var(--y)}
+
+/* 작업실 예약 */
+.s-book .ttl{font-weight:900;font-size:2.7cqw;letter-spacing:-.03em}
+.rooms{display:grid;grid-template-columns:auto repeat(10,1fr);gap:.45cqw;align-items:stretch;height:100%}
+.rooms b{font-weight:700;font-size:1.55cqw;padding-right:1cqw;align-self:center;white-space:nowrap}
+.rooms u{text-decoration:none;font:400 1.25cqw/1 var(--code);opacity:.75;align-self:end;padding-bottom:.3cqw}
+.rooms i{border:max(1px,.12cqw) solid var(--line);font-style:normal}
+.rooms i.x{background:var(--dim);border-color:transparent}
+.rooms i.me{background:var(--y);border-color:var(--y);color:#000;font:700 1.5cqw/1 var(--code);display:grid;place-items:center;grid-column:span 3}
+.btn{background:var(--y);color:#000;font-weight:900;display:grid;place-items:center;font-size:2cqw}
+/* 배포 */
+.s-dep .ui{font-size:1.12cqw}
+.gantt{display:grid;grid-template-columns:auto 1fr;gap:.55cqw 1.2cqw;align-items:center;height:100%}
+.gantt span{font-weight:700;white-space:nowrap}
+.gantt em{font-style:normal;display:block;height:78%;position:relative;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
+.gantt em i{position:absolute;top:0;bottom:0;background:var(--y);color:#000;font:700 1.02cqw/1 var(--code);font-style:normal;display:flex;align-items:center;padding-left:.6cqw;transform-origin:0 50%;white-space:nowrap;overflow:hidden}
+.gantt em i.go{background:repeating-linear-gradient(115deg,var(--y) 0 .5cqw,#d9b200 .5cqw 1cqw)}
+.log{font:400 1.04cqw/1.62 var(--code);white-space:pre;overflow:hidden}
+/* 함께 쓰는 편집기 */
+.ed{font:400 1.72cqw/1.72 var(--code);white-space:pre}
+.ed s{text-decoration:none;opacity:.45;display:inline-block;width:3.6cqw}
+.flag{position:absolute;width:.28cqw;height:2.5cqw;background:#fff}
+.flag::after{content:attr(data-who);position:absolute;left:100%;top:0;background:#fff;color:#000;font:700 1.3cqw/1 var(--body);padding:.4cqw .6cqw;white-space:nowrap}
+.flag.b{background:var(--y)}.flag.b::after{background:var(--y)}
+.sel{background:var(--dim)}
+/* 기사용 앱 */
+.phones{position:absolute;inset:0;transform-style:preserve-3d}
+.phone{position:absolute;container-type:inline-size;aspect-ratio:9/18.6;background:#000;border-radius:2.1vh;padding:0;box-shadow:3vw 4.4vh 5vh -.6vh rgba(96,56,0,.5),.6vw 1vh 1.3vh rgba(96,56,0,.38)}
+.phone>div{position:absolute;inset:1.1vh;border-radius:1.2vh;overflow:hidden;font:700 5.6cqw/1.3 var(--body);color:var(--y);background:#000}
+.phone>div.y{background:var(--y);color:#000}
+.phone .src{font-size:6cqw;padding:10cqw 7cqw}
+.phone h4{margin:0;font:900 10cqw/1.15 var(--body);letter-spacing:-.04em}
+.stops li{display:grid;grid-template-columns:9cqw 1fr;gap:2cqw;padding:3.2cqw 0;border-top:1px solid var(--line)}
+.stops small{display:block;font:400 4.7cqw/1.3 var(--code);opacity:.8}
+.stops .done{opacity:.55}
+.stops .now{background:var(--y);color:#000;margin:0 -5cqw;padding:3.6cqw 5cqw;border:0}
+
+/* ---------- 기술 스택 ---------- */
+#dune{position:absolute;inset:0;width:100%;height:100%;display:block}
+.layer h3{font-family:var(--display);font-weight:400;font-size:clamp(28px,4.1vw,74px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.layer p{font-weight:700;font-size:clamp(13px,1.1vw,18px);line-height:1.4;margin-top:.6em}
+.layer li{font:700 clamp(16px,2.05vw,36px)/1.15 var(--code);white-space:nowrap}
+
+/* ---------- 소개 · 연락처 ---------- */
+.about h2{font-size:clamp(38px,min(5.9vw,11svh),116px);line-height:1.08}
+.about .txt{font-weight:700;font-size:clamp(16px,1.42vw,23px);line-height:1.7;letter-spacing:-.015em;max-width:29em}
+.contact h2{font-size:clamp(40px,min(9vw,15.5svh),168px);line-height:1.02}
+.line{display:flex;align-items:baseline;gap:1.2em;background:#000;color:var(--y);text-decoration:none;font:700 clamp(18px,2.9vw,50px)/1 var(--code);padding:.62em 0 .66em var(--pad);overflow-wrap:anywhere}
+.line span{font:700 clamp(14px,1.2vw,19px)/1 var(--body);flex:none;width:3.6em}
+a.line{transition:padding-left .3s cubic-bezier(.2,.8,.2,1)}
+a.line:hover{padding-left:calc(var(--pad) + 1.2em)}
+a.line:focus-visible{outline-color:#fff;outline-offset:-6px}
+
+/* ============================================================
+   film: 스크롤 영화 모드 (자바스크립트가 켜 준다)
+   ============================================================ */
+.film #stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.film .scene{position:absolute;inset:0;opacity:0;pointer-events:none}
+.film .scene.live{pointer-events:auto}
+.film .hero{opacity:1}
+.film .hero-copy{position:absolute;left:var(--pad);top:12.5svh}
+.film .hero-cue{position:absolute;left:44vw;bottom:4svh}
+.film .poster{display:none}
+.film.nogl .poster{display:block;position:absolute;left:var(--pad);right:var(--pad);bottom:23svh}
+
+.film .p{position:absolute;inset:10.5svh var(--pad) var(--band)}
+.film .p .name{line-height:.94;overflow:hidden;padding-top:.04em}
+.film .p .name span{display:inline-block}
+.film .shot{position:absolute}
+/* 1 그늘: 왼쪽 글, 오른쪽 화면 */
+.film .p1 .name{font-size:min(17vw,33svh);margin-left:-.04em}
+.film .p1 .summary{margin-top:2.2svh;width:27vw}
+.film .p1 .facts{position:absolute;left:0;bottom:0;width:31vw;grid-template-columns:1fr 1fr}
+.film .p1 .shot{right:0;top:0;bottom:2.5svh;width:58vw}
+/* 2 모래시계: 가로로 긴 화면, 아래 글 */
+.film .p2 .shot{left:0;right:0;top:0;height:41svh}
+.film .p2 .name{position:absolute;left:0;bottom:-.06em;font-size:min(12.6vw,25svh);margin-left:-.03em}
+.film .p2 .side{position:absolute;left:47vw;right:0;top:46svh;bottom:0;display:grid;align-content:space-between}
+.film .p2 .facts{grid-template-columns:1fr 1.35fr;gap:2vw}
+.film .p2 .tech{display:grid;grid-template-columns:auto auto;justify-content:start;justify-items:start}
+/* 3 쌍봉: 왼쪽 화면, 오른쪽 글 */
+.film .p3 .shot{left:0;top:0;bottom:2.5svh;width:57vw}
+.film .p3 .side{position:absolute;right:0;top:0;bottom:0;width:31vw}
+.film .p3 .name{font-size:min(16vw,31svh);margin-left:-.04em}
+.film .p3 .summary{margin-top:2.2svh}
+.film .p3 .facts{position:absolute;left:0;bottom:0;width:100%;grid-template-columns:1fr 1fr}
+/* 4 등짐: 가운데 휴대폰 셋 */
+.film .p4 .name{font-size:min(17vw,33svh);margin-left:-.04em}
+.film .p4 .summary{position:absolute;left:0;bottom:0;width:24vw}
+.film .p4 .shot{left:29.5vw;width:44vw;top:-1svh;bottom:-1svh}
+.film .p4 .facts{position:absolute;right:0;bottom:0;width:15.5vw}
+
+.film .stack h2{position:absolute;left:var(--pad);top:11.5svh;font-size:clamp(30px,4.4vw,80px);line-height:1.08}
+.film .layer{position:absolute;left:var(--pad);right:var(--pad);display:grid;grid-template-columns:31vw 1fr;gap:2.4vw;align-items:center;transform:translateY(-50%)}
+.film .layer:nth-of-type(1){top:50.5svh;color:var(--y)}
+.film .layer:nth-of-type(2){top:69.5svh}
+.film .layer:nth-of-type(3){top:89.5svh;color:var(--y)}
+.film .layer ul{display:flex;flex-wrap:wrap;gap:.55em 1.5em}
+
+.film .about .in{position:absolute;left:var(--pad);top:14svh;width:56vw}
+.film .about .txt{margin-top:1.3em;width:36vw}
+.film .contact h2{position:absolute;left:var(--pad);top:14svh}
+.film .contact .lines{position:absolute;left:0;right:0;bottom:calc(var(--band) + 4svh);display:grid;gap:6px}
+
+.film .p2 .side{gap:1.4svh}
+@media (max-height:720px) and (min-aspect-ratio:1001/1000){
+  .summary{font-size:17px}
+  .facts dt{font-size:12px}
+  .facts dd{font-size:15px}
+  .tech li{font-size:13px}
+}
+@media (max-height:500px) and (min-aspect-ratio:1001/1000){       /* 눕힌 휴대폰 */
+  .nav{font-size:13px;padding-top:8px}
+  .hero-copy{font-size:15px}
+  .hero-cue{font-size:12px}
+  .summary{font-size:13px;line-height:1.35}
+  .facts dt{font-size:11px}
+  .facts dd{font-size:12px}
+  .tech li{font-size:11px;padding:.28em .5em .32em}
+  .layer h3{font-size:22px}
+  .layer p{display:none}
+  .layer li{font-size:14px}
+  .film .stack h2{font-size:21px}
+  .film .p2 .shot{height:37svh}
+  .film .p2 .side{top:39svh}
+  .film .p1 .facts,.film .p2 .side{bottom:1svh}
+  .about h2{font-size:min(5.6vw,11svh)}
+  .about .txt{font-size:12px;line-height:1.5}
+  .film .about .txt{margin-top:.8em}
+  .line{font-size:18px}
+  .line span{font-size:12px}
+}
+@media (max-aspect-ratio:1/1){
+  :root{--band:19svh}
+  .nav nav{width:100%}
+  .nav .who{display:none}
+  .nav{justify-content:flex-end}
+  .nav ul{width:100%;justify-content:space-between}
+  .film .hero-copy{top:10svh}
+  .film .hero-cue{bottom:2.6svh}
+  .film .p{inset:9svh var(--pad) var(--band)}
+  .film .p .name{position:static;font-size:min(25vw,14svh)}
+  .film .p2 .name{font-size:min(21vw,12svh)}
+  .film .p .summary{position:static;width:auto;margin-top:1svh}
+  .film .p .facts{position:absolute;left:0;right:0;bottom:0;width:auto;display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:start}
+  .film .p2 .side,.film .p3 .side{position:static;display:block;width:auto}
+  .film .p .tech{flex-direction:row;flex-wrap:wrap}
+  .film .p .shot{left:0;right:0;width:auto;top:23svh;bottom:15.5svh}
+  .film .p2 .shot{height:auto}
+  .ui{font-size:2.5cqw}
+  .s-dep .ui{font-size:2.3cqw}
+  .s-dep .pc:nth-child(1) b{font-size:2.8cqw!important}
+  .s-dep .pc:nth-child(2){left:3%!important;width:18%!important;top:18%!important;height:74%!important}
+  .s-dep .pc:nth-child(3){left:24%!important;width:73%!important;top:16%!important;height:45%!important}
+  .s-dep .pc:nth-child(4){left:24%!important;width:73%!important;top:66%!important;height:29%!important}
+  .s-dep .pc:nth-child(5){display:none}
+  .gantt em i{font-size:2cqw}
+  .s-dep .src{font-size:2.6cqw}
+  .rooms b{font-size:2.3cqw}
+  .rooms u,.rooms i.me{font-size:2.1cqw}
+  .s-pair .pc:nth-child(2){display:none}
+  .s-pair .pc:nth-child(3),.s-pair .pc:nth-child(4){left:4%!important;width:92%!important}
+  .ed{font-size:2.5cqw}
+  .ed s{width:5.2cqw}
+  .flag{height:3.6cqw;left:47.5cqw!important;top:21.8cqw!important}
+  .flag.b{left:36.5cqw!important;top:39cqw!important}
+  .flag::after{font-size:2.1cqw}
+  .cws{width:100%;bottom:calc(100% + 2vh)}
+  .cw{height:15vh;padding:10px 12px}
+  .cw:nth-child(3){display:none}
+  .phone{border-radius:1.3svh}
+  .phone>div{inset:.7svh;border-radius:.8svh}
+  .film .stack h2{top:9.5svh}
+  .film .layer{display:block}
+  .film .layer ul{margin-top:.8em;gap:.3em 1em}
+  .film .layer p{display:none}
+  .film .layer:nth-of-type(1){top:49svh}
+  .film .layer:nth-of-type(2){top:69svh}
+  .film .layer:nth-of-type(3){top:88.5svh}
+  .film .about .in{top:11svh;width:auto;right:var(--pad)}
+  .film .about .txt{width:auto;margin-top:1em;line-height:1.6}
+  .line{flex-direction:column;gap:.6em}
+}
+
+@media (min-width:600px) and (max-aspect-ratio:1/1){.film .p4 .shot{left:7vw;right:7vw}}
+
+/* ============================================================
+   정지 모드: 움직임 줄이기 설정이거나 라이브러리를 못 불러왔을 때
+   ============================================================ */
+html:not(.film) #fx{display:none}
+html:not(.film) .scene{position:relative;padding:14vh var(--pad) 8vh}
+html:not(.film) .hero{min-height:100vh}
+html:not(.film) .poster{margin-top:14vh}
+html:not(.film) .hero .still{margin-top:3vh}
+html:not(.film) .contact .still{margin:5vh 0 0 auto}
+html:not(.film) .p .name{order:-2}
+html:not(.film) .p .summary{order:-1}
+html:not(.film) .p .side{display:contents}
+html:not(.film) .stack h2{line-height:1.1}
+html:not(.film) .p{display:grid;gap:28px}
+html:not(.film) .p .name{font-size:clamp(72px,14vw,200px);line-height:1}
+html:not(.film) .shot{height:min(60vw,640px)}
+html:not(.film) .p2 .shot{height:36vw}
+html:not(.film) .p4 .shot{height:640px;max-width:900px}
+html:not(.film) .facts{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+html:not(.film) .tech{flex-direction:row;flex-wrap:wrap}
+html:not(.film) .stack h2{font-size:clamp(34px,6vw,90px);margin-bottom:5vh}
+html:not(.film) .layer{padding:5vh var(--pad);margin:0 calc(var(--pad)*-1);background:#000;color:var(--y)}
+html:not(.film) .layer:nth-of-type(2){background:none;color:#000}
+html:not(.film) .layer ul{display:flex;flex-wrap:wrap;gap:.6em 1.4em;margin-top:1em}
+html:not(.film) #dune{display:none}
+html:not(.film) .about .txt{margin-top:1.2em}
+html:not(.film) .lines{margin:6vh calc(var(--pad)*-1) 0;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="nav">
+  <a class="who" href="#home" data-go="home"></a>
+  <nav aria-label="구역 이동"><ul>
+    <li><a href="#work" data-go="work">프로젝트</a></li>
+    <li><a href="#stack" data-go="stack">기술</a></li>
+    <li><a href="#about" data-go="about">소개</a></li>
+    <li><a href="#contact" data-go="contact">연락처</a></li>
+  </ul></nav>
+</header>
+<main id="film"><div id="stage"></div></main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<noscript><p style="padding:24px;font-size:20px">이 포트폴리오는 자바스크립트로 그려집니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<script type="module">
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  내용은 전부 여기 있습니다. 이 구역만 고치면 됩니다.          ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+
+const PROFILE = {
+  name: '코딩낙타',            // 첫 화면의 입체 글자는 아래 GLYPHS 윤곽선을 씁니다
+  job: '풀스택 개발자',
+  heroLine: ['화면에서 서버까지,', '한 사람이 건넙니다.'],
+  cue: '스크롤하면 낙타가 걷습니다',
+  email: '[내 이메일]',         // 예: name@example.com  (@가 있으면 메일 링크가 됩니다)
+  github: '[내 깃허브 주소]',    // 예: https://github.com/아이디  (http로 시작하면 링크가 됩니다)
+  aboutTitle: ['낙타는', '빠르지 않습니다.', '대신 끝까지 갑니다.'],
+  aboutText: [
+    '화면, 서버, 데이터베이스를 따로 떼어 보지 않습니다. 버튼 하나를 그릴 때 그 뒤에서 도는 쿼리까지 같이 생각합니다.',
+    '첫 화면을 그리는 날부터 배포한 뒤 새벽에 울리는 알림까지, 한 사람이 이어서 맡습니다.',
+  ],
+  stackTitle: ['위에서 아래까지', '전부 제 일입니다.'],
+  contactTitle: ['다음 사막,', '같이 건너요.'],
+};
+
+/* screen: 'booking' | 'deploy' | 'pair' | 'delivery'  (코드로 그린 가상 화면 네 가지)
+   code  : 이 프로젝트가 나오기 전에 화면을 덮는 코드 줄. 첫 줄이 노란 줄로 강조됩니다. */
+const PROJECTS = [
+  {
+    name: '그늘',
+    summary: '비어 있는 동네 작업실을 한 시간 단위로 빌리는 예약 웹 서비스',
+    role: '기획, 웹 화면, 예약 서버',
+    stack: ['Next.js', 'TypeScript', 'NestJS', 'PostgreSQL'],
+    screen: 'booking',
+    code: `export default async function 그늘({ searchParams }) {
+  const { from, hours } = parseSlot(searchParams)
+  const rooms = await db.room.findMany({
+    where: { open: true, slots: { none: overlap(from, hours) } },
+    orderBy: { distance: 'asc' },
+  })
+  return (
+    <Window title="오늘 빌릴 수 있는 작업실">
+      <TimeGrid rooms={rooms} from={10} to={20} />
+      <FloorPlan room={rooms[0]} highlight />
+      <Price hours={hours} rate={rooms[0].rate} />
+      <Button onPress={reserve}>예약하기</Button>
+    </Window>
+  )
+}
+// 같은 시간을 두 사람이 누르면 먼저 잠근 쪽만 통과한다
+await tx.$executeRaw\`SELECT pg_advisory_xact_lock(\${room.id})\`
+if (await tx.booking.exists(slot)) throw new Conflict()
+return tx.booking.create({ data: { ...slot, userId } })`,
+  },
+  {
+    name: '모래시계',
+    summary: '배포 한 번의 시작과 끝을 한 화면에서 지켜보는 운영 대시보드',
+    role: '실시간 서버, 대시보드 화면',
+    stack: ['React', 'Go', 'Redis', 'Kubernetes'],
+    screen: 'deploy',
+    code: `func (h *모래시계) Watch(ctx context.Context, id string) error {
+	sub := h.redis.Subscribe(ctx, "deploy:"+id)
+	defer sub.Close()
+	for msg := range sub.Channel() {
+		step := decode(msg.Payload)
+		h.timeline.Append(step)
+		if step.ErrorRate > h.limit {
+			return h.rollback(ctx, id)
+		}
+		h.broadcast(step)
+	}
+	return nil
+}
+// 10%만 먼저 보내고, 3분 동안 조용하면 전체로 넓힌다
+strategy:
+  canary:
+    steps: [{ setWeight: 10 }, { pause: { duration: 3m } }]
+<Timeline steps={steps} live />
+<Hourglass progress={done / total} />
+<Latency p95={series} budget={240} />`,
+  },
+  {
+    name: '쌍봉',
+    summary: '두 사람이 한 파일을 동시에 고치는 실시간 코드 편집기',
+    role: '편집기 화면, 동기화 엔진',
+    stack: ['Svelte', 'Node.js', 'WebSocket', 'MongoDB'],
+    screen: 'pair',
+    code: `class 쌍봉 extends Room {
+  onJoin(peer) {
+    this.peers.set(peer.id, { cursor: 0, name: peer.name })
+    peer.send(encodeState(this.doc))
+  }
+  onEdit(peer, op) {
+    const rebased = transform(op, this.log.since(op.rev))
+    this.doc = apply(this.doc, rebased)
+    this.log.push(rebased)
+    this.broadcast(rebased, { except: peer })
+  }
+}
+// 연결이 끊겨도 쓰던 글자는 잃지 않는다
+socket.on('close', () => queue.pause())
+socket.on('open', () => queue.flush())
+<Editor bind:doc {peers} />
+{#each peers as p (p.id)}
+  <Cursor at={p.cursor} name={p.name} />
+{/each}`,
+  },
+  {
+    name: '등짐',
+    summary: '작은 가게의 하루 배송 순서를 짜 주는 기사용 모바일 앱',
+    role: '모바일 앱, 경로 계산 서버',
+    stack: ['React Native', 'FastAPI', 'PostgreSQL', 'Docker'],
+    screen: 'delivery',
+    code: `async def 등짐(shop: Shop, orders: list[Order]) -> Route:
+    points = [shop.at, *(o.at for o in orders)]
+    cost = await travel_time_matrix(points)
+    path = nearest_first(cost, start=0)
+    while (better := two_opt(path, cost)) is not None:
+        path = better
+    return Route(stops=[orders[i - 1] for i in path[1:]])
+
+# 냉장 짐은 앞쪽에, 무거운 짐은 뒤쪽에 싣는다
+SELECT id, ST_Distance(at, :truck) AS away
+  FROM orders WHERE day = CURRENT_DATE ORDER BY away;
+<Map route={route} follow />
+<StopList stops={route.stops} current={2} />
+<Signature onDone={complete} />
+@app.post("/stops/{id}/done")
+async def done(id: int, photo: UploadFile):
+    await storage.put(f"proof/{id}.jpg", photo)
+    return await next_stop(id)`,
+  },
+];
+
+const STACK = [
+  { title: '프론트엔드', note: '사람이 보고 만지는 층', items: ['React', 'Next.js', 'TypeScript', 'Svelte', 'React Native', 'Tailwind CSS'] },
+  { title: '백엔드', note: '규칙과 흐름을 맡는 층', items: ['Node.js', 'NestJS', 'Go', 'Python', 'FastAPI', 'WebSocket', 'GraphQL'] },
+  { title: '데이터베이스·배포', note: '기억하고 실어 나르는 층', items: ['PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Kubernetes', 'GitHub Actions'] },
+];
+
+/* 공중에 떠 있는 코드 창. 창 안에서 실시간으로 타이핑됩니다. */
+const CODE_WINDOWS = [
+  { file: 'Desert.tsx', code: `export function Desert() {
+  const [step, walk] = useState(0)
+  useScroll(y => walk(y / STRIDE))
+
+  return (
+    <Studio color="yellow">
+      <Camel step={step} />
+      <Dune layers={3} />
+    </Studio>
+  )
+}` },
+  { file: 'server.go', code: `func main() {
+  mux := http.NewServeMux()
+  mux.HandleFunc("GET /cross", cross)
+
+  // 물 없이도 오래 간다
+  srv := &http.Server{
+    Addr:        ":8080",
+    IdleTimeout: 72 * time.Hour,
+  }
+  log.Fatal(srv.ListenAndServe())
+}` },
+  { file: 'route.sql', code: `SELECT oasis.name,
+       ST_Distance(oasis.at, camel.at)
+  FROM oasis, camel
+ WHERE oasis.water > 0
+ ORDER BY 2
+ LIMIT 1;
+
+-- 다음 물까지 12.4km` },
+  { file: 'deploy.yml', code: `on: { push: { branches: [main] } }
+jobs:
+  caravan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test
+      - run: docker build -t camel .
+      - run: kubectl rollout status` },
+  { file: 'camel.py', code: `@app.get("/camel")
+async def camel(load: int = 4):
+    steps = 0
+    while load:
+        await walk(1)
+        steps += 1
+        load -= delivered()
+    return {"steps": steps}` },
+];
+
+/* 연락처 직전에 화면을 덮는 코드 */
+const CONTACT_CODE = `const 연락처 = await 코딩낙타.kneel()
+// 여기까지 걸어 주셔서 고맙습니다
+export const contact = {
+  email: process.env.EMAIL,
+  github: process.env.GITHUB,
+}
+while (project.isWaiting) {
+  await camel.walk({ from: 'screen', to: 'server' })
+  await camel.carry(project.load)
+}
+if (you.haveDesert) {
+  return camel.cross(you.desert)
+}
+camel.on('message', async (hello) => {
+  await camel.reply(hello)
+})`;
+
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  여기부터는 연출 코드입니다.                                  ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const span = (t, a, b) => clamp((t - a) / (b - a));
+const ease = u => u * u * (3 - 2 * u);
+const out3 = u => 1 - Math.pow(1 - u, 3);
+const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FILM = !REDUCED && !!(window.gsap && window.ScrollTrigger);
+const YEL = '#FFD60A';
+
+/* 첫 화면 입체 글자의 윤곽선 (Black Han Sans, SIL Open Font License) */
+const GLYPHS = [
+  { w: 840, d: 'M572 250V375H80V525H572V600H80V750H760L750 250ZM484 180H780V30H60V180H296V305H484Z' },
+  { w: 820, d: 'M760 760H572V345H760ZM60 750V360H506V495H248V599H486V750ZM760 154Q760 221 716 264Q671 308 603 308H237Q169 308 124 264Q80 221 80 154Q80 87 124 44Q169 0 237 0H603Q671 0 716 44Q760 87 760 154ZM553 173Q561 173 566 168Q572 162 572 154Q572 146 566 140Q561 135 553 135H287Q279 135 274 140Q268 146 268 154Q268 162 274 168Q279 173 287 173Z' },
+  { w: 835, d: 'M760 760H572V325H760V466H835V617H760ZM248 496V752H60V346H486V496ZM80 135H572V0H760V285H80Z' },
+  { w: 835, d: 'M760 760H572V0H760V321H835V471H760ZM248 471V602H487V752H60V30H507V180H248V321H487V471Z' },
+];
+
+/* ============================================================
+   1. 문서 만들기
+   ============================================================ */
+const pc = (style, code, html, cls = '') => `<div class="pc ${cls}" style="${style}"><i class="src" aria-hidden="true" style="font-style:normal">${esc(code)}</i>${html}</div>`;
+const box = (l, t, w, h) => `left:${l}%;top:${t}%;width:${w}%;height:${h}%;`;
+
+const SCREENS = {
+  booking() {
+    const rooms = [['볕드는 2층', '..xxM..xx.'], ['지하 암실', 'xx...xxx..'], ['긴 책상 방', '.xxxx...xx'], ['녹음 부스', '...xx.xxx.'], ['옥상 온실', 'xxx....x..'], ['재봉 작업대', '.x..xxx...']];
+    let g = '<u></u>' + Array.from({ length: 10 }, (_, i) => `<u>${i + 10}</u>`).join('');
+    rooms.forEach(([n, s]) => { g += `<b>${n}</b>`; for (let i = 0; i < 10; i++) { if (s[i] === 'M') { g += '<i class="me">3시간</i>'; i += 2; } else g += `<i class="${s[i] === 'x' ? 'x' : ''}"></i>`; } });
+    const plan = `<svg viewBox="0 0 320 250" width="100%" height="100%" fill="none" stroke="${YEL}" stroke-width="3" aria-hidden="true">
+      <path d="M8 8h304v234H200M160 242H8V8M8 150h92M136 150h34V8M170 150v40"/><path d="M160 242a40 40 0 0 1 40-40v40" stroke-width="1.5"/><path d="M100 150a36 36 0 0 1 36-36v36" stroke-width="1.5"/>
+      <rect x="180" y="18" width="122" height="150" fill="${YEL}" stroke="none"/><path d="M196 40h90v34h-90zM206 84h16v16h-16zM234 84h16v16h-16zM262 84h16v16h-16z" stroke="#000"/>
+      <path d="M24 28h60v24H24zM24 66h24v60H24zM110 30h42v42h-42z" stroke-width="1.5"/><path d="M22 176h110M22 192h110M22 208h110" stroke-width="1.5"/><path d="M210 8h60" stroke="#000" stroke-width="5"/><path d="M210 5h60M210 11h60" stroke-width="1.5"/></svg>`;
+    return `<div class="win s-book"><div class="pane"></div><div class="ui">
+      ${pc(box(0, 0, 100, 7.5) + 'display:flex;align-items:center;gap:2cqw;padding:0 2cqw;border-bottom:1px solid var(--line);background:none', '<Window title="오늘 빌릴 수 있는 작업실">', '<div class="dots"><i></i><i></i><i></i></div><span class="mono">localhost:3000/rooms</span>')}
+      ${pc(box(3.2, 11.5, 55, 8), 'const rooms = await db.room.findMany()', '<div class="ttl">오늘 빌릴 수 있는 작업실</div>')}
+      ${pc(box(3.2, 22, 56, 60), '<TimeGrid rooms={rooms} from={10} to={20} />', `<div class="rooms">${g}</div>`)}
+      ${pc(box(63, 11.5, 33.8, 45), '<FloorPlan room={rooms[0]} highlight />', plan)}
+      ${pc(box(63, 60.5, 33.8, 21.5), '<Price hours={3} rate={12000} />', '<div style="font-weight:900;font-size:2.7cqw;letter-spacing:-.03em">볕드는 2층</div><div style="margin-top:.5cqw">오늘 14시부터 17시까지</div><div class="mono" style="font-weight:700;font-size:2.6cqw;margin-top:1.2cqw">36,000원</div>')}
+      ${pc(box(3.2, 87, 56, 8) + 'display:flex;align-items:center;gap:2.4cqw', 'where: { open: true, near: 연남 }', '<span style="display:flex;gap:.8cqw;align-items:center"><i style="width:1.5cqw;height:1.5cqw;background:var(--y)"></i>고른 시간</span><span style="display:flex;gap:.8cqw;align-items:center"><i style="width:1.5cqw;height:1.5cqw;background:var(--dim)"></i>예약됨</span><span style="display:flex;gap:.8cqw;align-items:center"><i style="width:1.5cqw;height:1.5cqw;border:1px solid var(--line)"></i>비어 있음</span>')}
+      ${pc(box(63, 86, 33.8, 9.5), '<Button onPress={reserve}>', '<div class="btn" style="height:100%">예약하기</div>')}
+    </div></div>`;
+  },
+  deploy() {
+    const rows = [['코드 받기', 0, 9, '12s'], ['빌드', 9, 22, '1m 48s'], ['테스트 412개', 14, 31, '2m 31s'], ['이미지 굽기', 45, 13, '58s'], ['10% 먼저 보내기', 58, 24, '3m 00s'], ['전체로 넓히기', 82, 15, '진행 중']];
+    const r = rng(4); let v = 0, path = '';
+    for (let i = 0; i <= 60; i++) { v = v * .7 + (r() - .5) * 26; const y = 78 + v - 34 * Math.exp(-Math.pow((i - 38) / 4, 2)); path += (i ? 'L' : 'M') + (i * 5) + ' ' + y.toFixed(1); }
+    const dots = []; const put = (cx, cy, k) => dots.push(`<circle cx="${cx}" cy="${cy}" r="2.5" data-s="${k}"/>`);
+    let a = 0, b = 0;
+    for (let y = 0; y < 10; y++) { const n = 14 - Math.round(y * 1.35); for (let x = 0; x < n; x++) put(60 + (x - (n - 1) / 2) * 6.4, 16 + y * 6.4, 'a' + (a++)); }
+    for (let y = 0; y < 10; y++) { const n = 14 - Math.round(y * 1.35); for (let x = 0; x < n; x++) put(60 + (x - (n - 1) / 2) * 6.4, 165 - y * 6.4, 'b' + (b++)); }
+    return `<div class="win s-dep"><div class="pane"></div><div class="ui">
+      ${pc(box(0, 0, 100, 11) + 'display:flex;align-items:center;gap:1.6cqw;padding:0 1.6cqw;border-bottom:1px solid var(--line);background:none', 'sub := h.redis.Subscribe(ctx, "deploy:"+id)', '<div class="dots"><i></i><i></i><i></i></div><b style="font-size:1.3cqw">주문 서버 v2.14.0 배포 중</b><span class="mono" style="margin-left:auto">main 7f3c2ae</span>')}
+      ${pc(box(1.8, 17, 13, 76), '<Hourglass progress />', `<svg class="glass" viewBox="0 0 120 182" width="100%" height="100%" fill="${YEL}" aria-hidden="true"><path d="M8 5h104M8 177h104M14 5c0 44 38 60 38 86s-38 42-38 86M106 5c0 44-38 60-38 86s38 42 38 86" fill="none" stroke="${YEL}" stroke-width="3"/>${dots.join('')}</svg>`)}
+      ${pc(box(17.5, 17, 45, 76), '<Timeline steps={steps} live />', `<div class="gantt">${rows.map(([n, x, w, t], i) => `<span>${n}</span><em><i class="${i === 5 ? 'go' : ''}" style="left:${x}%;width:${w}%">${t}</i></em>`).join('')}</div>`)}
+      ${pc(box(65.5, 17, 32.7, 41), '<Latency p95={series} budget={240} />', `<div style="display:flex;justify-content:space-between;align-items:baseline"><b>느린 응답 상위 5%</b><b class="mono" style="font-size:2.1cqw">186ms</b></div><svg viewBox="0 0 300 120" preserveAspectRatio="none" width="100%" height="72%" fill="none" aria-hidden="true"><path d="M0 24H300" stroke="${YEL}" stroke-dasharray="4 5" opacity=".6" vector-effect="non-scaling-stroke"/><path class="draw" pathLength="1" d="${path}" stroke="${YEL}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`)}
+      ${pc(box(65.5, 63, 32.7, 30), 'h.broadcast(step)', '<div class="log">14:02:11  새 서버 3대 준비됨\n14:02:40  요청 10%를 새 서버로\n14:05:40  오류 0건, 전체로 넓힘\n14:05:52  남은 옛 서버 2대</div>')}
+    </div></div>`;
+  },
+  pair() {
+    const l = ['<b>export function</b> merge(mine, yours) {', '  const base = common(mine, yours)', '  const ops = []', '', '  for (const op of yours.since(base)) {', '    ops.push(transform(op, mine))', '  }', '', '  // 둘 다 고친 줄은 둘 다 남긴다', '  return mine.apply(ops)', '}'];
+    return `<div class="win s-pair"><div class="pane"></div><div class="ui">
+      ${pc(box(0, 0, 100, 7.5) + 'display:flex;align-items:center;gap:2cqw;padding:0 2cqw;border-bottom:1px solid var(--line);background:none', 'this.peers.set(peer.id, { cursor: 0 })', '<div class="dots"><i></i><i></i><i></i></div><span class="mono">merge.js</span><span style="margin-left:auto;font-weight:700">민서, 도윤 함께 쓰는 중</span>')}
+      ${pc(box(0, 7.5, 22, 92.5) + 'padding:2.2cqw 2cqw;border-right:1px solid var(--line);line-height:2.1', '{#each files as f}', '<div class="mono">src</div><div class="mono" style="padding-left:1.6cqw">room.js<br><span style="background:var(--y);color:#000;padding:.2cqw .7cqw;margin-left:-.7cqw">merge.js</span><br>cursor.js<br>queue.js</div><div class="mono">test</div><div class="mono" style="padding-left:1.6cqw">merge.test.js</div>')}
+      ${pc(box(24.5, 11.5, 73, 55), '<Editor bind:doc {peers} />', `<div class="ed">${l.map((x, i) => `<div${i === 5 ? ' class="sel"' : ''}><s>${String(i + 1).padStart(2)}</s>${x}</div>`).join('')}</div><i class="flag" data-who="민서" style="left:33cqw;top:14.9cqw"></i><i class="flag b" data-who="도윤" style="left:25.2cqw;top:26.7cqw"></i>`)}
+      ${pc(box(24.5, 70, 73, 26) + 'border-top:1px solid var(--line);padding-top:1.4cqw', '<Activity of={peers} />', `<b>오늘 두 사람이 쓴 줄</b><svg viewBox="0 0 600 100" preserveAspectRatio="none" width="100%" height="76%" aria-hidden="true"><path d="M0 100C60 100 90 12 170 12S270 78 310 78S390 4 450 4S560 100 600 100Z" fill="${YEL}"/><path d="M310 78V100" stroke="#000" stroke-width="2"/></svg>`)}
+    </div></div>`;
+  },
+  delivery() {
+    const map = `<svg viewBox="0 0 180 372" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#000" aria-hidden="true">
+      <g stroke-width="1.6" opacity=".55"><path d="M-5 60L190 96M-5 132L190 168M-5 214L190 236M-5 300L190 306M30 -5L16 380M78 -5L70 380M128 -5L132 380M164 -5L170 380M-5 20L60 -5M70 260L190 372"/></g>
+      <path d="M88 170q30-18 54 0t-10 34t-44-34" fill="#000" opacity=".16" stroke="none"/>
+      <path class="draw" pathLength="1" d="M28 330L24 218L73 224L75 147L129 157L130 85L166 91L163 40" stroke-width="7" stroke-linejoin="round"/>
+      <g fill="#000" stroke="${YEL}" stroke-width="2.5"><circle cx="28" cy="330" r="9"/><circle cx="73" cy="224" r="12"/><circle cx="129" cy="157" r="12"/><circle cx="163" cy="40" r="12"/></g>
+      <g fill="${YEL}" stroke="none" font-family="Gothic A1,sans-serif" font-weight="900" font-size="13" text-anchor="middle"><text x="73" y="229">1</text><text x="129" y="162">2</text><text x="163" y="45">3</text></g></svg>`;
+    const ph = (st, cls, code, html) => `<div class="phone pc" style="${st}"><i class="src" aria-hidden="true" style="font-style:normal;border-radius:inherit">${esc(code)}</i><div class="${cls}">${html}</div></div>`;
+    return `<div class="phones">
+      ${ph('height:67%;left:0;top:26%', 'y', '<Map route follow />', `${map}<div style="position:absolute;left:0;right:0;bottom:0;background:#000;color:var(--y);padding:5cqw 6cqw 7cqw"><h4>다음까지 8분</h4>초록문 꽃집, 1.9km</div>`)}
+      ${ph('height:67%;right:0;top:12%', 'y', '<Signature onDone />', `<div style="padding:9cqw 7cqw;height:100%;display:flex;flex-direction:column"><h4>받는 분 서명</h4><div style="margin-top:2cqw">모퉁이 빵집</div><svg viewBox="0 0 150 130" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" style="flex:1;width:100%" aria-hidden="true"><path class="draw" pathLength="1" d="M12 84C26 20 48 20 40 62S20 104 36 92 62 40 70 48 58 86 72 80 92 46 98 56 88 84 102 76 128 52 140 60"/><path d="M8 112H142" stroke-width="1.5"/></svg><div style="background:#000;color:var(--y);text-align:center;padding:5cqw;font-weight:900;font-size:7cqw">배송 완료</div></div>`)}
+      ${ph('height:80%;left:50%;translate:-50% 0;top:4%', '', '<StopList current={2} />', `<div style="padding:9cqw 5cqw 0"><h4>오늘 14곳</h4><div style="margin:2cqw 0 5cqw">남은 짐 11개, 23.6km</div><ul class="stops"><li class="done"><span>1</span><span>모퉁이 빵집<small>10:12 완료</small></span></li><li class="done"><span>2</span><span>긴 골목 책방<small>10:31 완료</small></span></li><li class="now"><span>3</span><span>초록문 꽃집<small>8분 뒤 도착</small></span></li><li><span>4</span><span>두부 공방<small>냉장, 2상자</small></span></li><li><span>5</span><span>계단 위 찻집<small>3상자</small></span></li><li><span>6</span><span>골목 끝 철물점<small>무거운 짐 1개</small></span></li><li><span>7</span><span>작은 사진관<small>1상자</small></span></li></ul></div>`)}
+    </div>`;
+  },
+};
+
+function poster() {
+  let x = 0; const g = GLYPHS.map(q => { const s = `<path d="${q.d}" transform="translate(${x} 950) scale(1 -1.25)"/>`; x += q.w; return s; }).join('');
+  return `<div class="poster"><svg viewBox="40 0 ${x - 40} 950" role="img" aria-label="${esc(PROFILE.name)}">${g}</svg><div class="cws" aria-hidden="true">${CODE_WINDOWS.slice(0, 3).map(w => `<div class="cw"><b>${esc(w.file)}</b><pre>${esc(w.code)}</pre></div>`).join('')}</div></div>`;
+}
+function projectHTML(p, i) {
+  const facts = `<dl class="facts"><div><dt>맡은 역할</dt><dd>${esc(p.role).replace(/, /g, '<br>')}</dd></div><div><dt>사용 기술</dt><dd style="font:inherit"><ul class="tech">${p.stack.map(s => `<li>${esc(s)}</li>`).join('')}</ul></dd></div></dl>`;
+  const name = `<h3 class="name" aria-label="${esc(p.name)}">${[...p.name].map(c => `<span aria-hidden="true">${esc(c)}</span>`).join('')}</h3>`, sum = `<p class="summary">${esc(p.summary)}</p>`;
+  const shot = `<div class="shot" role="img" aria-label="${esc(p.name)} 화면 예시"><div class="tilt" style="position:absolute;inset:0" aria-hidden="true">${SCREENS[p.screen]()}</div></div>`;
+  const k = i % 4 + 1;
+  const inner = k === 2 ? `${shot}${name}<div class="side">${sum}${facts}</div>` : k === 3 ? `${shot}<div class="side">${name}${sum}${facts}</div>` : `${name}${sum}${shot}${facts}`;
+  return `<section class="scene project" ${i === 0 ? 'id="work"' : ''} aria-label="프로젝트 ${esc(p.name)}"><div class="p p${k}">${inner}</div></section>`;
+}
+const contactLine = (label, v) => { const href = /^https?:/.test(v) ? v : v.includes('@') ? 'mailto:' + v : ''; return href ? `<a class="line" href="${esc(href)}"><span>${label}</span>${esc(v.replace(/^https?:\/\//, ''))}</a>` : `<p class="line"><span>${label}</span>${esc(v)}</p>`; };
+
+$('.who').textContent = `${PROFILE.job} ${PROFILE.name}`;
+$('#stage').innerHTML = `
+  <section class="scene hero" id="home"><h1 class="sr">${esc(PROFILE.name)}</h1>
+    <p class="hero-copy">${PROFILE.job},<br>${PROFILE.heroLine.map(esc).join('<br>')}</p>${poster()}
+    ${FILM ? `<p class="hero-cue">${esc(PROFILE.cue)}</p>` : ''}</section>
+  <h2 class="sr">대표 프로젝트</h2>
+  ${PROJECTS.map(projectHTML).join('')}
+  <section class="scene stack" id="stack"><svg id="dune" aria-hidden="true"><path/><path/></svg>
+    <h2>${PROFILE.stackTitle.map(esc).join('<br>')}</h2>
+    ${STACK.map(l => `<div class="layer"><div><h3>${esc(l.title)}</h3><p>${esc(l.note)}</p></div><ul>${l.items.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>`).join('')}</section>
+  <section class="scene about" id="about"><div class="in"><h2>${PROFILE.aboutTitle.map(esc).join('<br>')}</h2>${PROFILE.aboutText.map(t => `<p class="txt">${esc(t)}</p>`).join('')}</div></section>
+  <section class="scene contact" id="contact"><h2>${PROFILE.contactTitle.map(esc).join('<br>')}</h2><div class="lines">${contactLine('이메일', PROFILE.email)}${contactLine('깃허브', PROFILE.github)}</div></section>`;
+
+$$('.project').forEach((sec, i) => { const L = PROJECTS[i].code.split('\n').map(s => s.replace(/\t/g, '  ')); $$('.src', sec).forEach((s, n) => { s.textContent = [s.textContent, ...L.slice(n + 1), ...L].join('\n'); }); });
+
+/* ============================================================
+   2. 시간표: 1 = 화면 한 장만큼의 스크롤
+   ============================================================ */
+const SEG = 2.5, T0 = 1.8;
+const N = PROJECTS.length;
+const TP = PROJECTS.map((_, i) => T0 + i * SEG);          // 각 프로젝트가 열리는 때
+const TS = T0 + N * SEG;                                   // 기술 스택
+const TA = TS + 2.9;                                       // 소개
+const TC = TA + 2.25;                                      // 연락처
+const END = TC + 2;
+/* 코드 커튼: 덮기 시작, 다 덮임, 걷기 시작, 다 걷힘 */
+const CURTAINS = TP.map((t, i) => ({ a: t - 1.1, b: t - .25, c: t, d: t + .8, code: PROJECTS[i].code }));
+CURTAINS.push({ a: TS - 1.0, b: TS - .25, c: TS, d: TS + .42, code: `const 풀스택 = [프론트엔드, 백엔드, 데이터베이스, 배포]\nrequest\n  .pipe(screen)      // ${STACK[0].items.join(', ')}\n  .pipe(server)      // ${STACK[1].items.join(', ')}\n  .pipe(storage)     // ${STACK[2].items.join(', ')}\n  .then(render)\nfor (const layer of 풀스택) {\n  camel.walkOver(layer)\n  layer.items.forEach(light)\n}`, fade: true });
+CURTAINS.push({ a: TC - 1.12, b: TC - .34, c: TC, d: TC + .8, code: CONTACT_CODE, typed: true });
+
+const S = { t: 0, W: 1, H: 1, sH: 1, mob: false, intro: FILM ? 0 : 1, mx: 0, my: 0, camel: { x: 0, y: 0, k: 1, rot: 0, kneel: 0, on: true }, phase: 0 };
+
+/* 사막 단면의 곡선 */
+const swell = () => S.mob ? .42 : 1;
+const ridge = x => { const u = x / S.W; return S.sH * ((S.mob ? .375 : .385) + swell() * (.026 * Math.sin(u * 5.2 + .5) - .014 * Math.sin(u * 11 + 2))); };
+const strata = [x => S.sH * (.598 + swell() * .017 * Math.sin(x / S.W * 4.6 + 1.6)), x => S.sH * (.792 + swell() * .015 * Math.sin(x / S.W * 4.2 + 2.9))];
+
+/* ============================================================
+   3. 낙타: 관절 두 개짜리 다리 넷, 한쪽 다리가 함께 나가는 걸음
+   ============================================================ */
+function capsule(c, x0, y0, r0, x1, y1, r1) {
+  const a = Math.atan2(y1 - y0, x1 - x0), s = Math.sin(a), k = Math.cos(a);
+  c.beginPath(); c.arc(x0, y0, r0, a + Math.PI / 2, a - Math.PI / 2); c.lineTo(x1 + s * r1, y1 - k * r1); c.arc(x1, y1, r1, a - Math.PI / 2, a + Math.PI / 2); c.closePath(); c.fill();
+}
+function leg(c, hx, hy, fx, fy, l1, l2, bend, r) {
+  const dx = fx - hx, dy = fy - hy, d = clamp(Math.hypot(dx, dy), Math.abs(l1 - l2) + .002, l1 + l2 - .0005), b = Math.atan2(dy, dx);
+  const a = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)) * bend;
+  const kx = hx + Math.cos(b + a) * l1, ky = hy + Math.sin(b + a) * l1, ex = hx + Math.cos(b) * d, ey = hy + Math.sin(b) * d;
+  capsule(c, hx, hy, r[0], kx, ky, r[1]); capsule(c, kx, ky, r[1] * 1.08, ex, ey, r[2]);
+  c.beginPath(); c.ellipse(ex + .012, ey - .004, .044, .026, 0, 0, 7); c.fill();
+}
+const stepAt = p => { p -= Math.floor(p); return p < .62 ? [.135 - .27 * p / .62, 0] : [-.135 + .27 * ease((p - .62) / .38), .06 * Math.sin((p - .62) / .38 * Math.PI)]; };
+function camel(c, ph, K, time, eye) {
+  const bob = .007 * Math.sin(ph * 4 * Math.PI) * (1 - K), drop = -.36 * K, nod = .016 * Math.sin(ph * 4 * Math.PI + 1) * (1 - K) + .004 * Math.sin(time * 1.3);
+  const y0 = bob + drop;
+  const legs = [[.185, .5, 0, .245, .27, 1, [.062, .031, .022]], [-.235, .53, .08, .26, .285, -1, [.088, .034, .023]], [.175, .5, .5, .245, .27, 1, [.062, .031, .022]], [-.245, .53, .58, .26, .285, -1, [.088, .034, .023]]];
+  for (const [hx, hy, o, l1, l2, b, r] of legs) {
+    const [sx, sy] = stepAt(ph + o), fx = lerp(hx + sx, hx + (b > 0 ? .0 : .16), K), fy = lerp(.03 + sy, .03, K);
+    leg(c, hx, hy + y0, fx, fy, l1 * (1 - .35 * K), l2 * (1 - .35 * K), b, r);
+  }
+  const q = (x, y) => { const n = clamp((x - .27) / .25); return [x + n * nod * .6, y + y0 + n * nod * 1.6]; };
+  const C = (...p) => { const o = []; for (let i = 0; i < p.length; i += 2) o.push(...q(p[i], p[i + 1])); c.bezierCurveTo(...o); };
+  c.beginPath(); c.moveTo(...q(-.315, .6));
+  C(-.31, .67, -.27, .705, -.2, .715); C(-.125, .725, -.11, .925, -.015, .925); C(.075, .925, .085, .74, .16, .7);
+  C(.21, .675, .25, .665, .285, .635); C(.345, .6, .375, .685, .4, .8); C(.415, .875, .43, .925, .462, .945);
+  C(.458, .975, .47, .985, .484, .955); C(.53, .963, .575, .932, .628, .912); C(.672, .895, .69, .872, .68, .846);
+  C(.668, .822, .64, .824, .612, .832); C(.572, .842, .535, .838, .512, .806); C(.492, .765, .497, .69, .474, .612);
+  C(.445, .52, .385, .478, .315, .458); C(.28, .43, .24, .42, .2, .422); C(.1, .4, -.04, .43, -.13, .46);
+  C(-.2, .47, -.27, .44, -.305, .47); C(-.34, .5, -.335, .55, -.315, .6); c.closePath(); c.fill();
+  const w = .03 * Math.sin(time * 1.7) + .02 * Math.sin(ph * 6.28);
+  c.lineWidth = .017; c.lineCap = 'round'; c.beginPath(); c.moveTo(-.312, .6 + y0); c.bezierCurveTo(-.36, .58 + y0, -.355 - w * .5, .46 + y0, -.362 - w, .4 + y0 + K * .2); c.stroke();
+  c.beginPath(); c.ellipse(-.363 - w, .385 + y0 + K * .2, .014, .034, -.1, 0, 7); c.fill();
+  if (eye) { const e = q(.553, .905); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(e[0], e[1], .0085, (time % 4.6) < .13 ? .0015 : .0085, 0, 0, 7); c.fill(); }
+}
+
+/* ============================================================
+   4. 앞면 캔버스: 낙타와 코드 커튼
+   ============================================================ */
+const fx = $('#fx'), g2 = fx.getContext('2d');
+let fxDpr = 1, rows = 20, rowH = 46, jitter = [], fontPx = 24, chW = 12;
+CURTAINS.forEach((c, i) => {
+  const l = c.code.split('\n').map(s => s.replace(/\t/g, '  '));
+  c.lines = l; c.seed = i * 7 + 3;
+});
+function sizeFx() {
+  S.W = innerWidth; S.H = fx.clientHeight || innerHeight; S.sH = $('#stage').clientHeight || innerHeight;
+  S.mob = matchMedia('(max-aspect-ratio:1/1)').matches;
+  fxDpr = Math.min(devicePixelRatio || 1, 2); fx.width = Math.round(S.W * fxDpr); fx.height = Math.round(S.H * fxDpr);
+  rows = Math.round(S.H / (S.mob ? 33 : clamp(S.H / 19, 36, 62))); rowH = S.H / rows; fontPx = Math.round(rowH * .56);
+  g2.font = `700 ${fontPx}px "Nanum Gothic Coding", monospace`; chW = g2.measureText('0').width;
+  const r = rng(11); jitter = Array.from({ length: rows + 1 }, () => r());
+}
+/* 줄마다 길이가 다른 채로 커서를 달고 달린다. x0..x1 사이만 검다. */
+function drawCurtain(c, t, time) {
+  const W = S.W, ghost = c.typed && t < c.b, cov = c.typed ? 1 : span(t, c.a, c.b), rev = span(t, c.c, c.d);
+  let txt = 1; if (c.fade) txt = 1 - span(t, c.c + .12, c.c + .42); if (ghost) g2.globalCompositeOperation = 'source-atop';
+  if (c.fade && t > c.c) { if (txt <= 0) return; }
+  const pad = S.mob ? 18 : W * .04, L = c.lines.length, two = !S.mob, mid = Math.round(W * .52);
+  g2.font = `700 ${fontPx}px "Nanum Gothic Coding", monospace`; g2.textBaseline = 'middle';
+  for (let i = 0; i < rows; i++) {
+    const j = jitter[i];
+    let x1 = cov >= 1 ? W + 40 : (-.35 + 1.72 * cov - (j - .5) * .3 * (1 - Math.abs(cov - .5) * .4)) * W;
+    let x0 = rev <= 0 || c.fade ? -40 : (-.35 + 1.72 * rev + (j - .5) * .3) * W;
+    if (cov < 1) x1 = Math.floor(x1 / chW) * chW; if (rev > 0 && !c.fade) x0 = Math.floor(x0 / chW) * chW;
+    if (x1 <= 0 || x0 >= W) continue;
+    x0 = Math.max(-40, x0);
+    const y = i * rowH, first = i === Math.floor(rows * .36), li = ((i - Math.floor(rows * .36)) % L + L) % L;
+    const hot = first && !ghost && !(c.fade && t > c.c);
+    const typedX = c.typed ? pad + (span(t, c.a, c.b - .05) * 1.3 - j * .3) * W : 1e9;
+    if (c.fade && t > c.c) { if (y < ridge(0) - (1 - ease(span(t - TS, 0, .75))) * S.sH * .5 + 34) continue; }
+    else if (!ghost) { g2.fillStyle = hot ? YEL : '#000'; g2.fillRect(x0, y - .5, x1 - x0, rowH + 1); }
+    if (txt > 0 && y > (S.mob ? 44 : 58)) {
+      g2.save(); g2.beginPath(); g2.rect(x0, y, Math.min(x1, typedX) - x0, rowH); g2.clip();
+      const s = c.lines[li], s2 = c.lines[(li + Math.ceil(L / 2) + 2) % L];
+      g2.fillStyle = hot ? '#000' : YEL; g2.globalAlpha = txt * (/^\s*(\/\/|#)/.test(s) ? .62 : 1); g2.fillText(s, pad, y + rowH * .54);
+      if (two) {
+        const room = pad + (s.length + [...s].filter(q => q.charCodeAt(0) > 0x1100).length) * chW, x = Math.max(mid, room + chW * 4);
+        g2.globalAlpha = txt * (hot ? 1 : .62); g2.fillText((hot ? s : s2).trimEnd(), x, y + rowH * .54);
+      }
+      g2.restore(); g2.globalAlpha = 1;
+    }
+    /* 커서 */
+    if (ghost) continue;
+    if (cov < 1 && cov > 0) { g2.fillStyle = i % 7 === 3 ? '#fff' : '#000'; g2.fillRect(x1 + 3, y + rowH * .16, chW * .9, rowH * .68); }
+    else if (rev > 0 && rev < 1 && !c.fade) { g2.fillStyle = i % 7 === 3 ? '#fff' : '#000'; g2.fillRect(x0 - chW - 3, y + rowH * .16, chW * .9, rowH * .68); }
+  }
+  g2.globalCompositeOperation = 'source-over';
+}
+/* 낙타의 위치: 커튼을 끌고 나가고, 다음 장면에서 다시 들어온다 */
+function placeCamel(t) {
+  const c = S.camel, W = S.W, H = S.sH, base = H * (S.mob ? .128 : .172), half = base * .72 / W, ground = H * .955;
+  c.k = base; c.rot = 0; c.kneel = 0; c.on = true; c.zoom = 0; let x;
+  const inX = -half - .04, outX = 1.06 + half;
+  if (t < TP[0] - .25) { const a = TP[0] - 1.1; x = t < a ? lerp(lerp(inX, S.mob ? .24 : .13, out3(S.intro)), S.mob ? .5 : .42, t / a) : lerp(S.mob ? .5 : .42, outX, span(t, a, TP[0] - .25)); }
+  else if (t < TS - .25) {
+    const i = clamp(Math.floor((t - (TP[0] - .25)) / SEG), 0, N - 1), s = t - TP[i], next = (i + 1 < N ? TP[i + 1] - 1.1 : TS - 1) - TP[i];
+    x = s < .8 ? lerp(inX, .12, clamp(s / .8)) : s < next ? lerp(.12, .56, (s - .8) / (next - .8)) : lerp(.56, outX, span(s, next, SEG - .25));
+  } else if (t < TC - .3) {
+    const s = t - TS, off = ease(span(s, 2.05, 2.85)) * H * .72, big = ease(span(s, 1.95, 2.95)), zoom = span(t, TC - 1.15, TC - .36);
+    x = s < 1.95 ? lerp(inX, S.mob ? .7 : .64, clamp(s / 1.95)) : lerp(S.mob ? .7 : .64, S.mob ? .385 : .69, big) + .015 * span(t, TA, TC - 1.1);
+    const px = x * W, open = ease(span(s, 0, .75));
+    const gy = ridge(px) - (1 - open) * H * .5 + off;
+    c.k = lerp(base * .92, S.mob ? Math.min(H * .38, W * .86) : Math.min(H * .68, W * .41), big);
+    c.y = lerp(gy + 3, H * .975, big); const slope = Math.atan2(ridge(px + 30) - ridge(px - 30), 60); c.rot = slope * (1 - big);
+    if (zoom > 0) { const z = Math.pow(60, ease(zoom)); c.k *= z; const cx = .01, cy = .6; const bx = px + cx * c.k / z, by = c.y - cy * c.k / z; const m = ease(span(zoom, 0, .7)); const tx = lerp(bx, W * .5, m), ty = lerp(by, S.H * .5, m); c.y = ty + cy * c.k; x = (tx - cx * c.k) / W; }
+    c.zoom = zoom; c.x = x * W; return;
+  } else {
+    const s = t - TC; x = s < .8 ? lerp(inX, .16, clamp(s / .8)) : lerp(.16, S.mob ? .7 : .8, ease(span(s, .8, 1.6)));
+    c.kneel = ease(span(s, 1.55, 1.92));
+  }
+  c.x = x * W; c.y = ground;
+}
+let lastX = null, lastK = 1;
+function drawFx(time) {
+  const c = S.camel, t = S.t; placeCamel(t);
+  if (lastX !== null && !c.zoom) { const d = (c.x - lastX) / (c.k * .435); if (Math.abs(c.x - lastX) < S.W * .5) S.phase += d; }
+  lastX = c.x; lastK = c.k;
+  g2.setTransform(fxDpr, 0, 0, fxDpr, 0, 0); g2.clearRect(0, 0, S.W, S.H);
+  const cur = CURTAINS.find(q => t > q.a && t < q.d), full = cur && t >= cur.b && t <= cur.c && !(cur.fade && t >= cur.c);
+  if (!full) {
+    const onDune = t > TS - .3 && t < TS + 2.95;
+    if (!onDune && !c.zoom) {           /* 바닥에 누운 그림자. 왼쪽 위 조명과 방향을 맞춘다 */
+      for (let i = 0; i < 4; i++) { g2.save(); g2.translate(c.x, c.y - 2); { const q = i * Math.min(1, S.H * .17 / c.k); g2.transform(1, 0, -1.25 - q * .05, 1, 0, 0); g2.scale(c.k, -c.k * (.3 + q * .012)); } g2.fillStyle = g2.strokeStyle = 'rgba(112,64,0,.085)'; camel(g2, S.phase, c.kneel, 0, false); g2.restore(); }
+    }
+    g2.save(); g2.translate(c.x, c.y); g2.rotate(c.rot); g2.scale(c.k, -c.k); g2.fillStyle = g2.strokeStyle = '#000'; camel(g2, S.phase, c.kneel, time, c.zoom < .3); g2.restore();
+  }
+  if (cur) drawCurtain(cur, t, time);
+}
+
+/* ============================================================
+   5. 스튜디오: 노란 배경천, 입체 글자, 코드 창 (Three.js)
+      천은 펄럭이지 않는다. 접선 각도로 주름을 적분해 직물 무늬가 늘어나지 않게 한다.
+   ============================================================ */
+let GL = null;
+async function studio() {
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js');
+  const canvas = $('#gl');
+  const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.VSMShadowMap; R.setClearColor(0xffd60a, 1);
+  const ANI = Math.min(8, R.capabilities.getMaxAnisotropy());
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 80);
+
+  /* --- 직물: 실 하나하나의 위아래 교차를 구워 만든 노멀 맵 --- */
+  const NT = 32, NW = 512, PITCH = .078;
+  function weave() {
+    const r = rng(21), px = NW / NT, over = (A, B) => ((A + B + 2 * NT) & 1) === 0 ? 1 : 0, sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+    const th = Array.from({ length: 2 * NT }, () => ({ w: .8 + .17 * r(), t: r(), s: r(), a: r() * .34 * .6 }));
+    const slub = (T, u) => { const d = (u - T.s + 1.5) % 1 - .5; return 1 + T.a * Math.exp(-d * d / .0081); };
+    const Hh = new Float32Array(NW * NW), D = new Uint8Array(NW * NW * 4);
+    const tone = new Float32Array(NW * NW);
+    for (let y = 0; y < NW; y++) for (let x = 0; x < NW; x++) {
+      const a = (x + .5) / px, b = (y + .5) / px, A = Math.floor(a), B = Math.floor(b), fa = a - A - .5, fb = b - B - .5, TA = th[A], TB = th[NT + B];
+      const ca = fa / (.5 * Math.min(.98, TA.w * slub(TA, b / NT))), cb = fb / (.5 * Math.min(.98, TB.w * slub(TB, a / NT)));
+      const o0 = over(A, B), ow = o0 + (over(A, fb < 0 ? B - 1 : B + 1) - o0) * .5 * sm(.05, .5, Math.abs(fb)), wf = 1 - o0, of = wf + ((1 - over(fa < 0 ? A - 1 : A + 1, B)) - wf) * .5 * sm(.05, .5, Math.abs(fa));
+      const ra = Math.sqrt(Math.max(0, 1 - ca * ca)), rb = Math.sqrt(Math.max(0, 1 - cb * cb));
+      const hw = ra * (.3 + .7 * ow) + .024 * Math.sin(6.2832 * (b * 5 + fa * 1.3)) * ra, hf = rb * (.3 + .7 * of) + .024 * Math.sin(6.2832 * (a * 5 + fb * 1.3)) * rb;
+      Hh[y * NW + x] = Math.max(hw, hf); tone[y * NW + x] = hw >= hf ? TA.t : TB.t;
+    }
+    for (let y = 0; y < NW; y++) for (let x = 0; x < NW; x++) {
+      const i = y * NW + x, gx = (Hh[y * NW + (x + 1) % NW] - Hh[y * NW + (x + NW - 1) % NW]) * 1.3, gy = (Hh[((y + 1) % NW) * NW + x] - Hh[((y + NW - 1) % NW) * NW + x]) * 1.3, l = Math.hypot(gx, gy, 1);
+      D[i * 4] = (-gx / l * .5 + .5) * 255; D[i * 4 + 1] = (-gy / l * .5 + .5) * 255; D[i * 4 + 2] = clamp(Hh[i]) * 255; D[i * 4 + 3] = tone[i] * 255;
+    }
+    const t = new THREE.DataTexture(D, NW, NW, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = ANI; t.needsUpdate = true; return t;
+  }
+
+  /* --- 배경천의 모양: 위에서 내려와 둥글게 꺾여 바닥으로 --- */
+  const X0 = -16, X1 = 52, WZ = -5.2, CR = 3.2, TOP = 15, FRONT = 13;
+  function backdrop() {
+    const M = 96, C = 760, ds = (X1 - X0) / C, wallL = TOP - CR, coveL = CR * Math.PI / 2, floorL = FRONT - (WZ + CR), L = wallL + coveL + floorL;
+    const r = rng(5), nz = Array.from({ length: 512 }, () => r()), n1 = u => { const i = Math.floor(u), f = ease(u - i); return lerp(nz[i & 511], nz[(i + 1) & 511], f); };
+    const P = new Float32Array((C + 1) * M * 3), UV = new Float32Array((C + 1) * M * 2), AO = new Float32Array((C + 1) * M), row = new Float32Array(C + 1), rowX = new Float32Array(C + 1);
+    for (let j = 0; j < M; j++) {
+      const v = j / (M - 1) * L; let y, z, ny, nZ;
+      if (v < wallL) { y = TOP - v; z = WZ; ny = 0; nZ = 1; } else if (v < wallL + coveL) { const a = (v - wallL) / CR; y = CR - Math.sin(a) * CR; z = WZ + CR - Math.cos(a) * CR; ny = Math.sin(a); nZ = Math.cos(a); } else { y = 0; z = WZ + CR + v - wallL - coveL; ny = 1; nZ = 0; }
+      const fl = clamp((v - wallL + 1) / (coveL + 2)), env = lerp(1, .16, ease(fl));
+      let x = 0, d = 0;
+      for (let i = 0; i <= C; i++) {
+        const s = i * ds, warp = 2.4 * n1(s * .16 + 9) + 1.3 * n1(s * .37 + v * .05 + 40), th = 6.2832 * s / 3.3 + warp * 2.0 + v * .045 + .5 * n1(v * .22 + s * .1);
+        const amp = env * (.2 + .74 * Math.pow(n1(s * .19 + v * .03 + 77), 1.35)), th2 = 6.2832 * s / 1.13 + warp * 3 - v * .09;
+        const al = amp * (Math.sin(th) + .16 * Math.sin(2 * th + .8)) + env * .09 * n1(s * .4 + v * .08 + 130) * Math.sin(th2);
+        x += ds * Math.cos(al); d += ds * Math.sin(al); row[i] = d; rowX[i] = x;
+      }
+      const slope = row[C] / C, kx = (X1 - X0) / rowX[C];
+      let mean = 0; const win = 90; let acc = 0; const pre = new Float32Array(C + 2); for (let i = 0; i <= C; i++) { row[i] -= slope * i; pre[i + 1] = pre[i] + row[i]; }
+      for (let i = 0; i <= C; i++) {
+        const a = Math.max(0, i - win), b = Math.min(C, i + win), q = row[i] - (pre[b + 1] - pre[a]) / (b - a + 1), k = j * (C + 1) + i;
+        P[k * 3] = X0 + rowX[i] * kx; P[k * 3 + 1] = y + ny * (q + .0) - ny * .12; P[k * 3 + 2] = z + nZ * q; UV[k * 2] = i * ds; UV[k * 2 + 1] = v;
+        AO[k] = lerp(1, .56 + .44 * ease(clamp((q + .34) / .5)), clamp(env * 1.2));
+      }
+    }
+    const I = new Uint32Array(C * (M - 1) * 6); let n = 0;
+    for (let j = 0; j < M - 1; j++) for (let i = 0; i < C; i++) { const a = j * (C + 1) + i, b = a + 1, c = a + C + 1, d = c + 1; I[n++] = a; I[n++] = c; I[n++] = b; I[n++] = b; I[n++] = c; I[n++] = d; }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('uv', new THREE.BufferAttribute(UV, 2)); G.setAttribute('aAO', new THREE.BufferAttribute(AO, 1)); G.setIndex(new THREE.BufferAttribute(I, 1)); G.computeVertexNormals(); return G;
+  }
+  const uPool = { value: new THREE.Vector2(0, 3) }, uTop = { value: 900 };
+  const cloth = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, metalness: 0 });
+  cloth.onBeforeCompile = sh => {
+    sh.uniforms.uWeave = { value: weave() }; sh.uniforms.uPool = uPool; sh.uniforms.uTop = uTop;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aAO; varying float vAO; varying vec2 vCl; varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAO=aAO; vCl=uv; vWp=(modelMatrix*vec4(position,1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform sampler2D uWeave; uniform vec2 uPool; uniform float uTop; varying float vAO; varying vec2 vCl; varying vec3 vWp;
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453123); }
+      float gn(vec2 x){ vec2 p=floor(x), w=fract(x), u=w*w*w*(w*(w*6.-15.)+10.); return mix(mix(h21(p),h21(p+vec2(1,0)),u.x),mix(h21(p+vec2(0,1)),h21(p+vec2(1,1)),u.x),u.y); }
+      float crease(vec2 p){ return gn(vec2(p.x*.62+p.y*.3, p.y*.34-p.x*.12))*.72 + gn(vec2(p.x*1.3-p.y*.62, p.y*.55+p.x*.3)+9.)*.28; }
+      vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }`)
+      .replace('#include <normal_fragment_maps>', `
+        vec3 dpx=dFdx(vViewPosition), dpy=dFdy(vViewPosition); vec2 dux=dFdx(vCl), duy=dFdy(vCl); float det=dux.x*duy.y-dux.y*duy.x;
+        vec3 Tn=normalize(-(dpx*duy.y-dpy*dux.y)*sign(det)), Bn=normalize(-(dpy*dux.x-dpx*duy.x)*sign(det));
+        vec4 wv=texture2D(uWeave, vCl/(${(NT * PITCH).toFixed(4)})); vec2 wn=wv.xy*2.-1.;
+        float e=.06, c0=crease(vCl); vec2 cg=vec2(crease(vCl+vec2(e,0.))-c0, crease(vCl+vec2(0.,e))-c0)/e;
+        normal=normalize(normal + (Tn*wn.x+Bn*wn.y)*.25 - (Tn*cg.x+Bn*cg.y)*.3);`)
+      .replace('#include <opaque_fragment>', `
+        float k=dot(outgoingLight, vec3(.3333));
+        vec3 V=normalize(vViewPosition); float sheen=pow(1.-clamp(dot(normal,V),0.,1.),2.4);
+        vec2 q=(vWp.xy+vec2(0.,-vWp.z*.3)-uPool)/vec2(11.5,7.5); float pool=exp(-dot(q,q)*.75);
+        k*=mix(.66,1.08,pool); k*=vAO; k+=sheen*.1;
+        k*=mix(.93,1.04,wv.z)*mix(.97,1.03,wv.w); k*=.97+.06*gn(vCl*vec2(.5,.35)+3.);
+        k=mix(k, max(k,.74), smoothstep(.70,.97,gl_FragCoord.y/uTop));  /* 메뉴가 놓이는 맨 위는 빛을 더 받는다 */
+        vec3 cA=lin(vec3(.64,.40,0.)), cB=lin(vec3(.885,.635,0.)), cC=lin(vec3(1.,.82,.01)), cD=lin(vec3(1.,.905,.24));
+        outgoingLight = k<.46 ? mix(cA,cB,clamp((k-.1)/.36,0.,1.)) : k<.84 ? mix(cB,cC,(k-.46)/.38) : mix(cC,cD,smoothstep(.84,1.4,k));
+        #include <opaque_fragment>`);
+  };
+  const back = new THREE.Mesh(backdrop(), cloth); back.receiveShadow = true; scene.add(back);
+
+  /* --- 조명: 왼쪽 위의 큰 창 하나 --- */
+  const key = new THREE.DirectionalLight(0xffffff, 2.45); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 7; key.shadow.blurSamples = 14; key.shadow.bias = -.0006;
+  Object.assign(key.shadow.camera, { left: -13, right: 13, top: 10, bottom: -9, near: 1, far: 46 }); scene.add(key, key.target);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xffffff, .62));
+
+  /* 검은 물체에 비치는 노란 방 */
+  const env = new THREE.Scene(); env.background = new THREE.Color(0x3a2c00);
+  const pn = (c, w, h, p) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); env.add(m); };
+  const Yc = k => new THREE.Color(1 * k, .52 * k, 0);
+  pn(Yc(1.5), 16, 10, [0, 0, -8]); pn(Yc(1.1), 16, 16, [0, -7, 0]); pn(Yc(1.4), 10, 10, [9, 1, -2]); pn(Yc(1.4), 10, 10, [-9, 1, -2]); pn(Yc(3.2), 6, 3, [-4, 8, 4]); pn(new THREE.Color(0, 0, 0), 14, 9, [0, 1, 9]);
+  const pm = new THREE.PMREMGenerator(R), envT = pm.fromScene(env, .03).texture; pm.dispose();
+
+  /* --- 거대한 검은 글자 --- */
+  const inkFace = new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .55, specularIntensity: .16, envMap: envT, envMapIntensity: .4 });
+  const inkSide = new THREE.MeshStandardMaterial({ color: 0x030200, roughness: .36, metalness: .1, envMap: envT, envMapIntensity: .6 });
+  const letters = GLYPHS.map(q => {
+    const sp = new THREE.ShapePath(); let x = 0, y = 0; const tk = q.d.match(/[MLHVQZ]|-?\d+/g); let i = 0, cmd;
+    const nx = () => +tk[i++];
+    while (i < tk.length) { if (/[A-Z]/.test(tk[i])) cmd = tk[i++]; if (cmd === 'Z') continue; if (cmd === 'M') { x = nx(); y = nx(); sp.moveTo(x, y); cmd = 'L'; } else if (cmd === 'L') { x = nx(); y = nx(); sp.lineTo(x, y); } else if (cmd === 'H') { x = nx(); sp.lineTo(x, y); } else if (cmd === 'V') { y = nx(); sp.lineTo(x, y); } else if (cmd === 'Q') { const a = nx(), b = nx(); x = nx(); y = nx(); sp.quadraticCurveTo(a, b, x, y); } }
+    const g = new THREE.ExtrudeGeometry(sp.toShapes(true), { depth: 210, bevelEnabled: true, bevelThickness: 9, bevelSize: 7, bevelOffset: -7, bevelSegments: 3, curveSegments: 14 });
+    g.translate(-q.w / 2, 0, -210); const m = new THREE.Mesh(g, [inkFace, inkSide]); m.castShadow = true; m.receiveShadow = false;
+    const h = new THREE.Group(); h.add(m); h.userData.w = q.w; scene.add(h); return h;
+  });
+
+  /* --- 코드 창 --- */
+  const TW = 1024, TH = 660;
+  const round = (w, h, r) => { const s = new THREE.Shape(); s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return s; };
+  const slab = new THREE.ExtrudeGeometry(round(1, TH / TW, .018), { depth: .035, bevelEnabled: true, bevelThickness: .005, bevelSize: .005, bevelSegments: 2 }); slab.translate(0, 0, -.041);
+  const wins = CODE_WINDOWS.map((w, i) => {
+    const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; const c = cv.getContext('2d');
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = ANI;
+    const h = new THREE.Group(), b = new THREE.Mesh(slab, inkSide), f = new THREE.Mesh(new THREE.PlaneGeometry(.985, .985 * TH / TW), new THREE.MeshBasicMaterial({ map: tex })); b.castShadow = true; f.position.z = .002; h.add(b, f); scene.add(h);
+    const o = { h, c, tex, file: w.file, code: w.code.replace(/\t/g, '  '), n: Math.floor(w.code.length * (.25 + .14 * i)), wait: 0, sp: 17 + i * 3, acc: 0 };
+    return o;
+  });
+  function paint(w) {
+    const c = w.c; c.fillStyle = '#000'; c.fillRect(0, 0, TW, TH); c.strokeStyle = YEL; c.lineWidth = 5; c.beginPath(); c.roundRect(4, 4, TW - 8, TH - 8, 15); c.stroke();
+    c.lineWidth = 3; c.beginPath(); c.moveTo(4, 66); c.lineTo(TW - 4, 66); c.stroke(); for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(38 + i * 32, 35, 9, 0, 7); c.stroke(); }
+    c.fillStyle = YEL; c.textBaseline = 'middle'; c.font = '700 30px "Nanum Gothic Coding", monospace'; c.fillText(w.file, 142, 37);
+    const ls = w.code.slice(0, w.n).split('\n'), lh = 46; c.font = '700 37px "Nanum Gothic Coding", monospace';
+    ls.forEach((s, i) => { c.globalAlpha = /^\s*(\/\/|--|#)/.test(s) ? .6 : 1; c.fillText(s, 40, 104 + i * lh); }); c.globalAlpha = 1;
+    const last = ls[ls.length - 1]; c.fillStyle = '#fff'; c.fillRect(42 + c.measureText(last).width, 104 + (ls.length - 1) * lh - 19, 18, 38); w.tex.needsUpdate = true;
+  }
+  wins.forEach(paint);
+
+  /* --- 배치 --- */
+  let P = null, asp = 1;
+  function layout() {
+    asp = S.W / S.H; const mob = S.mob;
+    P = mob ? { z: 15.5, lw: .97, rows: 2,
+      win: [[.2, 8.0, -1.2, .12, -.32, .07, 2.5], [-.33, 6.9, -2.6, .1, .4, -.08, 2.1], [.3, .1, 3.2, -.3, -.4, -.08, 1.2], [-.3, 9.6, -3, .2, .3, .1, 2.2], [.5, 5.2, -3, .1, -.4, -.05, 1.9]],
+      end: [[.15, 3.72, .2, .06, -.36, .06, 2.3], [-.24, 2.75, -1.6, .02, .38, -.08, 1.9], [1.8, 3, 0, 0, 0, 0, 1], [2, 9.4, -3, .2, .2, .1, 2], [2.2, 5.6, -3, .1, -.4, -.05, 2]] }
+      : { z: 15, lw: .93, rows: 1,
+      win: [[.285, 4.78, .7, .1, -.42, .06, 3.6], [-.055, 5.75, -2.2, .14, .36, -.07, 3.7], [.36, .62, 4.0, -.34, -.42, -.1, 1.9], [.5, 5.0, -3.4, .1, -.5, -.08, 3.2], [.115, 4.45, 1.6, .02, .3, -.06, 1.85]],
+      end: [[.28, 4.9, .4, .08, -.46, .06, 3.7], [.03, 7.0, -2.8, .2, .3, -.08, 3.2], [.12, 4.2, 1.8, .02, .32, -.07, 1.9], [1.4, 8.2, -3.4, .2, .4, .1, 3], [.5, 5.3, -3.2, .1, -.4, .08, 3]] };
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, GL ? GL.dpr : 1.75)); R.setSize(S.W, S.H, false); uTop.value = canvas.height; cam.aspect = asp; cam.updateProjectionMatrix();
+  }
+  const viewW = z => 2 * Math.tan(cam.fov * Math.PI / 360) * z * asp;
+  const camX = t => t < TC ? Math.max(0, t - .4) * 1.9 : (TC - .4) * 1.9 + (t - TC) * .9;
+
+  const spring = i => out3(clamp(S.intro * 2.1 - i * .16));
+  function frame(time, dt) {
+    const t = S.t, mob = asp < 1, W0 = viewW(P.z + .3), hero = t < TP[0], end = t > TC - .2;
+    const go = ease(span(t, .25, 1.55)), cx = camX(t);
+    const dist = hero ? lerp(P.z, P.z - 5.2, go * go) : 13.2;
+    cam.position.set(cx + S.mx * .55, 5 - S.my * .35 + (hero ? 0 : .3), dist); cam.lookAt(cx + S.mx * .12, hero ? 2.45 : 3.1, 0);
+    key.position.set(cx - 8.5, 12.5, 11.5); key.target.position.set(cx + .5, 2.2, -2); uPool.value.set(cx - (hero ? 1.5 : 1), 3.6);
+
+    /* 글자 */
+    const rowsN = P.rows, perRow = 4 / rowsN, sum = rowsN === 1 ? 3330 : 1670, room = W0 / asp * (rowsN === 1 ? .45 : .535) / (rowsN === 1 ? 760 : 1555);   /* 글자가 차지해도 되는 높이 */
+    let sc = W0 * P.lw / sum; const sy = clamp(room / sc, 1, 1.25); sc = Math.min(sc, room / sy);
+    let xAcc = 0;
+    letters.forEach((h, i) => {
+      h.visible = hero; if (!hero) return;
+      const col = i % perRow, row = rowsN === 1 ? 0 : (i < 2 ? 1 : 0); if (col === 0) xAcc = -sum / 2;
+      const w = h.userData.w, bx = (xAcc + w / 2) * sc; xAcc += w; const u = spring(i), side = bx < 0 ? -1 : 1;
+      h.scale.set(sc, sc * sy, sc); h.position.set(bx + side * go * go * (1.2 + Math.abs(bx) * .28), row * 795 * sc * sy + (1 - u) * 9, (1 - u) * 1.5 + .0);
+      h.rotation.set((1 - u) * -.5, side * go * go * -.35, 0);
+    });
+    /* 창 */
+    wins.forEach((w, i) => {
+      const on = hero || end; w.h.visible = on; if (!on) return;
+      const a = hero ? P.win[i] : P.end[i], z = a[2], ww = viewW(P.z - z), fl = Math.sin(time * .55 + i * 1.9), u = hero ? spring(i + 2.5) : ease(span(t, TC - .1, TC + .9));
+      const push = hero ? go * go : 0, sx = Math.sign(a[0] || .1);
+      w.h.position.set(cx * (hero ? 0 : 1) + a[0] * ww + S.mx * (.12 + z * .05) + sx * push * 3.4 + (1 - u) * sx * 4, a[1] + fl * .09 + push * 1.4 + (1 - u) * 5, z + push * (3 + i * .7));
+      w.h.rotation.set(a[3] + fl * .015 + S.my * .05, a[4] + Math.cos(time * .4 + i) * .03 + S.mx * .08 - push * sx * .3, a[5]); w.h.scale.setScalar(a[6]);
+      w.acc += dt * w.sp; if (w.acc >= 1) { const k = Math.floor(w.acc); w.acc -= k; if (w.wait > 0) { w.wait -= k; if (w.wait <= 0) w.n = 0; } else { w.n += k; while (/\s/.test(w.code[w.n - 1] || '') && w.n < w.code.length) w.n++; if (w.n >= w.code.length) { w.n = w.code.length; w.wait = w.sp * 3.5; } paint(w); } }
+    });
+    R.render(scene, cam);
+  }
+  layout();
+  return { frame, layout, dpr: 1.75, slow: 0, lower() { this.dpr = Math.max(.75, this.dpr - .25); layout(); } };
+}
+
+/* ============================================================
+   6. 스크롤 연결
+   ============================================================ */
+const root = document.documentElement;
+const scenes = { hero: $('.hero'), projects: $$('.project'), stack: $('.stack'), about: $('.about'), contact: $('.contact') };
+const glass = $$('.glass circle');
+
+function drawDune() {
+  if (S.t < TS - .1 || S.t > TS + 3) return;
+  const s = S.t - TS, W = S.W, H = S.sH, open = ease(span(s, 0, .75)), mid = ease(span(s, .25, .95)); const up = (1 - open) * H * .5;
+  const pts = (f, rev) => { let o = ''; const n = 48; for (let i = 0; i <= n; i++) { const x = W * (rev ? n - i : i) / n; o += (i || rev ? 'L' : 'M') + x.toFixed(1) + ' ' + f(x).toFixed(1); } return o; };
+  const p = $$('#dune path'), m = x => (strata[0](x) + strata[1](x)) / 2;
+  p[0].setAttribute('d', pts(x => ridge(x) - up) + pts(x => lerp(m(x) + 1, strata[0](x), mid), true) + 'Z');
+  p[1].setAttribute('d', pts(x => lerp(m(x) - 1, strata[1](x), mid)) + `L${W} ${H * 1.02}L0 ${H * 1.02}Z`);
+}
+function settleStrata() {                 /* 기술 이름들을 지층의 곡선에 앉힌다 */
+  const f = [x => (ridge(x) + strata[0](x)) / 2, x => (strata[0](x) + strata[1](x)) / 2, x => strata[1](x) * .6];
+  $$('.layer').forEach((l, i) => { const base = f[i](S.W / 2); [l.querySelector('div'), ...$$('li', l)].forEach(e => { e.style.transform = ''; const r = e.getBoundingClientRect(), x = r.left + r.width / 2; e._x = x / S.W; const a = Math.atan2(f[i](x + 40) - f[i](x - 40), 80); gsap.set(e, { y: f[i](x) - base, rotation: a * 57.3 }); }); });
+}
+function buildTimeline() {
+  const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  tl.to({}, { duration: END }, 0);
+  tl.to(['.hero-copy', '.hero-cue', '.poster'], { x: -70, opacity: 0, duration: .35 }, .35);
+  tl.set(scenes.hero, { opacity: 0 }, TP[0] - .15);
+  scenes.projects.forEach((sec, i) => {
+    const T = TP[i], mobile = S.mob, W = S.W, frac = e => { const r = e.getBoundingClientRect(); return clamp((r.left + r.width * .3) / W); };
+    /* 커튼 끝이 x를 지나는 때 */
+    const when = f => T + .8 * clamp((f + .42) / 1.72);
+    tl.set(sec, { opacity: 1 }, T - .12);
+    const r = rng(i * 31 + 7), tilt = $('.tilt', sec), k = i % 4 + 1;
+    const from = [{ rotationY: -34, rotationX: 16, z: -220 }, { rotationY: 0, rotationX: 38, z: -260 }, { rotationY: 34, rotationX: 14, z: -220 }, { rotationY: -24, rotationX: 10, z: -160 }][k - 1];
+    const to = [{ rotationY: -11, rotationX: 4, z: 0 }, { rotationY: 0, rotationX: 7, z: 0 }, { rotationY: 11, rotationX: 4, z: 0 }, { rotationY: -5, rotationX: 2, z: 0 }][k - 1];
+    const end = [{ rotationY: -5, rotationX: 1 }, { rotationX: 2 }, { rotationY: 5, rotationX: 1 }, { rotationY: 5, rotationX: 1 }][k - 1];
+    const pcs = $$('.pc', sec).map(e => [e, frac(e)]), sf = frac($('.shot', sec));
+    const pane = $('.pane', sec); if (pane) tl.fromTo(pane, { clipPath: 'inset(48% 100% 48% 0%)' }, { clipPath: 'inset(-20% -20% -30% -20%)', duration: .5, ease: 'power2.inOut' }, when(sf) - .06);
+    tl.fromTo(tilt, from, { ...to, duration: 1.05, ease: 'power2.out' }, T + .05).to(tilt, { ...end, duration: 1.1 }, T + 1.1);
+    pcs.forEach(([e, f], n) => {
+      const st = Math.min(when(f) - .04, T + .62) + n * .012, src = $('.src', e);
+      tl.fromTo(e, { x: W * (.16 + r() * .3), y: (r() - .5) * S.sH * .5, z: 120 + r() * 420, rotationZ: (r() - .5) * 10, scaleY: k === 4 ? .5 : .32, opacity: 0 }, { x: 0, y: 0, z: 0, rotationZ: 0, scaleY: 1, duration: .5, ease: 'power3.out' }, st)
+        .to(e, { opacity: 1, duration: .04 }, st)
+        .fromTo(src, { opacity: 1 }, { opacity: 0, duration: .16 }, st + .36);
+    });
+    const nm = $$('.name span', sec); nm.forEach((s, n) => tl.fromTo(s, { yPercent: 105 }, { yPercent: 0, duration: .34, ease: 'power4.out' }, when(frac(s)) + .02 + n * .02));
+    [$('.summary', sec), ...$$('.facts>div', sec)].forEach(e => tl.fromTo(e, { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .3, ease: 'power3.out' }, when(frac(e)) + .1));
+    $$('.draw', sec).forEach(p => { p.style.strokeDasharray = '1 1'; tl.fromTo(p, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .75 }, T + .75); });
+    $$('.gantt em i', sec).forEach((b, n) => tl.fromTo(b, { scaleX: 0 }, { scaleX: 1, duration: .2 }, T + .72 + n * .08));
+    $$('.flag', sec).forEach((b, n) => tl.fromTo(b, { x: n ? 90 : -120 }, { x: 0, duration: .6 }, T + .8));
+    tl.set(sec, { opacity: 0 }, (i + 1 < N ? TP[i + 1] : TS) - .15);
+  });
+  /* 기술 스택 */
+  const st = scenes.stack; tl.set(st, { opacity: 1 }, TS - .05);
+  tl.fromTo('.stack h2', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .3, ease: 'power3.out' }, TS + .5);
+  $$('.layer').forEach((l, i) => { const d = l.querySelector('div'); tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .25 }, TS + .4 + i * .14);
+    $$('li', l).forEach(e => tl.fromTo(e, { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: .22, ease: 'power3.out' }, TS + .5 + i * .14 + (e._x || .5) * .5)); });
+  tl.to(st, { y: () => S.sH * .72, duration: .8, ease: 'sine.inOut' }, TS + 2.05).to('.stack h2', { opacity: 0, duration: .18 }, TS + 1.98).to('.layer', { opacity: 0, duration: .3 }, TS + 2.0).set(st, { opacity: 0 }, TS + 2.86);
+  /* 소개 */
+  tl.set(scenes.about, { opacity: 1 }, TA - .8);
+  tl.fromTo('.about h2', { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: .4, ease: 'power3.out' }, TA - .72).fromTo('.about .txt', { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: .35, stagger: .12, ease: 'power3.out' }, TA - .45);
+  tl.to('.about .in', { x: -S.W * .5, opacity: 0, duration: .5, ease: 'power2.in' }, TC - 1.1).set(scenes.about, { opacity: 0 }, TC - .3);
+  /* 연락처 */
+  tl.set(scenes.contact, { opacity: 1 }, TC - .1).fromTo('.contact h2', { x: 90, opacity: 0 }, { x: 0, opacity: 1, duration: .4, ease: 'power3.out' }, TC + .2);
+  $$('.line').forEach((l, i) => tl.fromTo(l, { xPercent: -101 }, { xPercent: 0, duration: .5, ease: 'power3.out' }, TC + .3 + i * .1));
+  return tl;
+}
+function sync() {
+  const t = S.t, live = t < TP[0] ? scenes.hero : t < TS ? scenes.projects[clamp(Math.floor((t - T0 + .2) / SEG), 0, N - 1)] : t < TS + 2.4 ? scenes.stack : t < TC - .2 ? scenes.about : scenes.contact;
+  if (live !== S.live) { S.live && S.live.classList.remove('live'); live.classList.add('live'); S.live = live; const id = live.classList.contains('project') ? 'work' : live.id; $$('.nav li a').forEach(a => a.dataset.go === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
+  const i = PROJECTS.findIndex(p => p.screen === 'deploy');
+  if (i >= 0 && live === scenes.projects[i]) { const q = span(t, TP[i] + .7, TP[i] + 1.9) * .82 + .06, n = glass.length / 2; glass.forEach((c, k) => { const m = +c.dataset.s.slice(1) / n; c.style.opacity = c.dataset.s[0] === 'a' ? (m < q ? 0 : 1) : (m < q ? 1 : 0); }); }
+  drawDune();
+}
+
+async function start() {
+  const txt = [PROFILE.name, ...CODE_WINDOWS.map(w => w.code), ...CURTAINS.map(c => c.code)].join('');
+  await Promise.race([Promise.all([document.fonts.load('700 20px "Nanum Gothic Coding"', txt), document.fonts.load('40px "Black Han Sans"', $('#stage').textContent), document.fonts.load('700 20px "Gothic A1"', $('#stage').textContent), document.fonts.load('900 20px "Gothic A1"', $('#stage').textContent)]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+  if (!FILM) {
+    sizeFx();
+    try { S.t = TP[0] + 1; GL = await studio(); GL.frame(0, 0); $('#gl').classList.add('on'); addEventListener('resize', () => { sizeFx(); GL.layout(); GL.frame(0, 0); }); } catch (e) { console.warn('배경을 그리지 못했습니다', e); }
+    for (const [sec, K] of [['.hero', 0], ['.contact', 1]]) {      /* 멈춰 선 낙타 */
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 640; c.height = K ? 330 : 520; c.className = 'still'; c.setAttribute('aria-hidden', 'true');
+      g.translate(225, c.height - 12); g.scale(500, -500); g.fillStyle = g.strokeStyle = '#000'; camel(g, .1, K, 1, true); $(sec).append(c);
+    }
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
+  sizeFx();
+  const film = $('#film'); let tl, st, lenis;
+  const build = () => {
+    const keep = S.t; if (tl) { tl.progress(0).kill(); st.kill(); gsap.set('#stage *', { clearProps: 'transform,opacity,clipPath,translate,rotate,scale' }); }
+    sizeFx(); film.style.height = `${(END + 1) * S.sH}px`; settleStrata(); tl = buildTimeline();
+    tl.eventCallback('onUpdate', () => { S.t = tl.time(); sync(); });
+    st = ScrollTrigger.create({ trigger: film, start: 'top top', end: 'bottom bottom', scrub: .35, animation: tl });
+    ScrollTrigger.refresh(); tl.time(keep); S.t = keep; sync(); lastX = null;
+  };
+  build();
+  if (window.Lenis) { lenis = new Lenis({ lerp: .09, smoothWheel: true, wheelMultiplier: .95 }); lenis.on('scroll', ScrollTrigger.update); }
+  const yOf = t => t / END * (film.offsetHeight - S.sH);
+  const goTo = id => { const t = { home: 0, work: TP[0] + 1.12, stack: TS + 1.45, about: TA + .35, contact: END }[id]; const y = yOf(t); lenis ? lenis.scrollTo(y, { duration: 2.2, easing: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2 }) : scrollTo(0, y); };
+  $$('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); goTo(a.dataset.go); history.replaceState(null, '', '#' + a.dataset.go); }));
+  scenes.contact.addEventListener('focusin', () => { if (S.t < TC + 1) goTo('contact'); });
+  $('#stage').addEventListener('scroll', e => { e.currentTarget.scrollTop = 0; e.currentTarget.scrollLeft = 0; });
+  let tx = 0, ty = 0; if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { tx = e.clientX / S.W * 2 - 1; ty = e.clientY / S.H * 2 - 1; }, { passive: true });
+  let rw = innerWidth, rh = innerHeight, rt; addEventListener('resize', () => { if (innerWidth === rw && S.mob && Math.abs(innerHeight - rh) < 140) return; clearTimeout(rt); rt = setTimeout(() => { rw = innerWidth; rh = innerHeight; build(); GL && GL.layout(); }, 160); });
+
+  let last = performance.now(), sig = '', slow = 0, cnt = 0;
+  gsap.ticker.lagSmoothing(0);
+  gsap.ticker.add(() => {
+    const now = performance.now(), raw = now - last, dt = Math.min(.05, raw / 1000); last = now; lenis && lenis.raf(now);
+    S.mx += (tx - S.mx) * .05; S.my += (ty - S.my) * .05; drawFx(now / 1000);
+    if (GL) {
+      const cur = CURTAINS.find(q => S.t >= q.b && S.t <= q.c), live = (S.t < TP[0] || S.t > TC), k = `${S.t.toFixed(4)}|${S.mx.toFixed(3)}|${S.my.toFixed(3)}|${S.W}|${S.H}|${S.intro.toFixed(3)}`;
+      if (!cur && (live || k !== sig)) { GL.frame(now / 1000, dt); sig = k; slow += raw; if (++cnt >= 50) { if (slow / cnt > 27 && GL.dpr > .75 && !window.__still) GL.lower(); slow = cnt = 0; } }
+    }
+  });
+  try { GL = await studio(); GL.layout(); $('#gl').classList.add('on'); } catch (e) { console.warn('입체 배경 없이 계속합니다', e); root.classList.add('nogl'); }
+  gsap.to(S, { intro: 1, duration: 2.1, ease: 'none', delay: .15 });
+  if (location.hash.length > 1 && $('.nav [data-go="' + location.hash.slice(1) + '"]')) setTimeout(() => goTo(location.hash.slice(1)), 300);
+  window.__film = { S, yOf, T: { TP, TS, TA, TC, END } };
+}
+if (FILM) root.classList.add('film');
+start();
+</script>
+</body>
+</html>
