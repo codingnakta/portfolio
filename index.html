@@ -35,9 +35,10 @@ a{color:inherit}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-#gl,#fx{position:fixed;left:0;top:0;width:100vw;height:100lvh;pointer-events:none;display:block}
-#gl{z-index:0;opacity:0;transition:opacity .7s ease-out}
-#gl.on{opacity:1}
+#bg,#gl,#fx{position:fixed;left:0;top:0;width:100vw;height:100lvh;pointer-events:none;display:block}
+#bg,#gl{z-index:0;opacity:0;transition:opacity .7s ease-out}
+#gl{z-index:1}
+#bg.on,#gl.on{opacity:1}
 #fx{z-index:5}
 
 /* 색 반전 겹치기: 노랑 위에서는 검정, 검정 위에서는 노랑으로 보인다 */
@@ -249,6 +250,7 @@ html:not(.film) .lines{margin:6vh calc(var(--pad)*-1) 0;display:grid}
 </style>
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="gl" aria-hidden="true"></canvas>
 <header class="nav">
   <a class="who" href="#home" data-go="home"></a>
@@ -724,10 +726,10 @@ function drawFx(time) {
 let GL = null;
 async function studio() {
   const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js');
-  const canvas = $('#gl');
-  const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const canvas = $('#gl'), bg = $('#bg'), still = bg.getContext('2d', { alpha: false });
+  const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping;
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.VSMShadowMap; R.setClearColor(0xffd60a, 1);
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.VSMShadowMap; R.shadowMap.autoUpdate = false; R.setClearColor(0xffd60a, 0);
   const ANI = Math.min(8, R.capabilities.getMaxAnisotropy());
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 80);
 
@@ -828,13 +830,14 @@ async function studio() {
   /* --- 거대한 검은 글자 --- */
   const inkFace = new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .55, specularIntensity: .16, envMap: envT, envMapIntensity: .4 });
   const inkSide = new THREE.MeshStandardMaterial({ color: 0x030200, roughness: .36, metalness: .1, envMap: envT, envMapIntensity: .6 });
+  const ink = [inkFace, inkSide], ghost = new THREE.MeshBasicMaterial({ colorWrite: false }), inkWin = inkSide.clone();
   const letters = GLYPHS.map(q => {
     const sp = new THREE.ShapePath(); let x = 0, y = 0; const tk = q.d.match(/[MLHVQZ]|-?\d+/g); let i = 0, cmd;
     const nx = () => +tk[i++];
     while (i < tk.length) { if (/[A-Z]/.test(tk[i])) cmd = tk[i++]; if (cmd === 'Z') continue; if (cmd === 'M') { x = nx(); y = nx(); sp.moveTo(x, y); cmd = 'L'; } else if (cmd === 'L') { x = nx(); y = nx(); sp.lineTo(x, y); } else if (cmd === 'H') { x = nx(); sp.lineTo(x, y); } else if (cmd === 'V') { y = nx(); sp.lineTo(x, y); } else if (cmd === 'Q') { const a = nx(), b = nx(); x = nx(); y = nx(); sp.quadraticCurveTo(a, b, x, y); } }
     const g = new THREE.ExtrudeGeometry(sp.toShapes(true), { depth: 210, bevelEnabled: true, bevelThickness: 9, bevelSize: 7, bevelOffset: -7, bevelSegments: 3, curveSegments: 14 });
     g.translate(-q.w / 2, 0, -210); const m = new THREE.Mesh(g, [inkFace, inkSide]); m.castShadow = true; m.receiveShadow = false;
-    const h = new THREE.Group(); h.add(m); h.userData.w = q.w; scene.add(h); return h;
+    const h = new THREE.Group(); h.add(m); h.userData.w = q.w; h.userData.m = m; scene.add(h); return h;
   });
 
   /* --- 코드 창 --- */
@@ -844,8 +847,8 @@ async function studio() {
   const wins = CODE_WINDOWS.map((w, i) => {
     const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; const c = cv.getContext('2d');
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = ANI;
-    const h = new THREE.Group(), b = new THREE.Mesh(slab, inkSide), f = new THREE.Mesh(new THREE.PlaneGeometry(.985, .985 * TH / TW), new THREE.MeshBasicMaterial({ map: tex })); b.castShadow = true; f.position.z = .002; h.add(b, f); scene.add(h);
-    const o = { h, c, tex, file: w.file, code: w.code.replace(/\t/g, '  '), n: Math.floor(w.code.length * (.62 + .08 * i)), wait: 0, sp: 17 + i * 3, acc: 0 };
+    const h = new THREE.Group(), b = new THREE.Mesh(slab, inkWin), f = new THREE.Mesh(new THREE.PlaneGeometry(.985, .985 * TH / TW), new THREE.MeshBasicMaterial({ map: tex })); b.castShadow = true; f.position.z = .002; h.add(b, f); scene.add(h);
+    const o = { h, f, at: 0, c, tex, file: w.file, code: w.code.replace(/\t/g, '  '), n: Math.floor(w.code.length * (.62 + .08 * i)), wait: 0, sp: 17 + i * 3, acc: 0 };
     return o;
   });
   function paint(w) {
@@ -874,11 +877,25 @@ async function studio() {
   /* 장면 안에서 배경은 멈춰 있다. 자리는 코드가 화면을 다 덮은 사이에만 바뀐다 */
   const camX = t => t < TP[0] - .1 ? 0 : t > TC - .1 ? 34 : 3 + clamp(Math.floor((t - TP[0] + .1) / SEG), 0, N) * 4.75;
 
+  /* 천, 그림자, 다 내려온 글자는 장면이 바뀔 때 한 번만 그려 그림으로 남긴다. 매 프레임 그리는 것은 코드 창뿐이다 */
+  let shot = '', shotAt = -9, empty = false, shaded = true;
+  function backdropShot(key, time, casts) {
+    if (key === shot || S.intro > 0 && S.intro < 1 && time - shotAt < .06) return false;
+    shot = key; shotAt = time; empty = false;
+    if (bg.width !== canvas.width || bg.height !== canvas.height) { bg.width = canvas.width; bg.height = canvas.height; }
+    const landed = S.intro >= 1, paintable = (m, v) => { m.colorWrite = m.depthWrite = v; };
+    letters.forEach(h => { h.userData.m.material = ink; });
+    back.visible = true; ink.forEach(m => paintable(m, landed)); paintable(inkWin, false); wins.forEach(w => { w.f.visible = false; });
+    R.shadowMap.needsUpdate = casts || shaded; shaded = casts; R.render(scene, cam); still.drawImage(canvas, 0, 0);
+    back.visible = false; ink.forEach(m => paintable(m, true)); paintable(inkWin, true); wins.forEach(w => { w.f.visible = true; });
+    if (landed) letters.forEach(h => { h.userData.m.material = ghost; });      /* 글자 자리는 깊이만 남겨 뒤에 있는 창을 가린다 */
+    return true;
+  }
   const spring = i => out3(clamp(S.intro * 2.1 - i * .16));
-  function frame(time, dt) {
+  function frame(time, dt, covered) {
     const t = S.t, mob = asp < 1, W0 = viewW(P.z + .3), hero = t < TP[0] - .1, end = t > TC - .1;
     const cx = camX(t), dist = hero ? P.z : 13.2;
-    cam.position.set(cx + S.mx * .55, 5 - S.my * .35 + (hero ? 0 : .3), dist); cam.lookAt(cx + S.mx * .12, hero ? 2.45 : 3.1, 0);
+    cam.position.set(cx, hero ? 5 : 5.3, dist); cam.lookAt(cx, hero ? 2.45 : 3.1, 0);
     key.position.set(cx - 8.5, 12.5, 11.5); key.target.position.set(cx + .5, 2.2, -2); uPool.value.set(cx - (hero ? 1.5 : 1), 3.6);
 
     /* 글자 */
@@ -893,15 +910,24 @@ async function studio() {
       h.rotation.set((1 - u) * -.5, 0, 0);
     });
     /* 창 */
+    let typed = false;
     wins.forEach((w, i) => {
       const on = hero || end; w.h.visible = on; if (!on) return;
       const a = hero ? P.win[i] : P.end[i], z = a[2], ww = viewW(P.z - z), fl = Math.sin(time * .55 + i * 1.9), u = hero ? spring(i + 2.5) : 1;
       const sx = Math.sign(a[0] || .1);
       w.h.position.set(cx * (hero ? 0 : 1) + a[0] * ww + S.mx * (.12 + z * .05) + (1 - u) * sx * 4, a[1] + fl * .09 + (1 - u) * 5, z);
       w.h.rotation.set(a[3] + fl * .015 + S.my * .05, a[4] + Math.cos(time * .4 + i) * .03 + S.mx * .08, a[5]); w.h.scale.setScalar(a[6]);
-      w.acc += dt * w.sp; if (w.acc >= 1) { const k = Math.floor(w.acc); w.acc -= k; if (w.wait > 0) { w.wait -= k; if (w.wait <= 0) w.n = 0; } else { w.n += k; while (/\s/.test(w.code[w.n - 1] || '') && w.n < w.code.length) w.n++; if (w.n >= w.code.length) { w.n = w.code.length; w.wait = w.sp * 3.5; } paint(w); } }
+      w.acc += dt * w.sp;
+      if (typed || covered || w.acc < 1 || time - w.at < .09 || a[0] > 1) return;      /* 한 프레임에 창 하나만 다시 쓴다 */
+      const k = Math.floor(w.acc); w.acc -= k; w.at = time;
+      if (w.wait > 0) { w.wait -= k; if (w.wait > 0) return; w.n = 0; }
+      else { w.n += k; while (/\s/.test(w.code[w.n - 1] || '') && w.n < w.code.length) w.n++; if (w.n >= w.code.length) { w.n = w.code.length; w.wait = w.sp * 3.5; } }
+      paint(w); typed = true;
     });
-    R.render(scene, cam);
+    const drew = backdropShot(`${cx}|${hero}|${canvas.width}|${canvas.height}|${S.intro.toFixed(3)}`, time, hero || end);
+    if (hero || end) { if (covered) return drew; empty = false; R.render(scene, cam); return true; }
+    if (!empty) { R.clear(); empty = true; }      /* 프로젝트·기술·소개에서는 배경 그림만 남고 3D는 쉰다 */
+    return drew;
   }
   layout();
   return { frame, layout, dpr: 1.75, slow: 0, lower() { this.dpr = Math.max(.75, this.dpr - .25); layout(); } };
@@ -961,7 +987,7 @@ async function start() {
   await Promise.race([Promise.all([document.fonts.load('700 20px "Nanum Gothic Coding"', txt), document.fonts.load('40px "Black Han Sans"', $('#stage').textContent), document.fonts.load('700 20px "Gothic A1"', $('#stage').textContent), document.fonts.load('900 20px "Gothic A1"', $('#stage').textContent)]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   if (!FILM) {
     sizeFx();
-    try { S.t = TP[0] + 1; GL = await studio(); GL.frame(0, 0); $('#gl').classList.add('on'); addEventListener('resize', () => { sizeFx(); GL.layout(); GL.frame(0, 0); }); } catch (e) { console.warn('배경을 그리지 못했습니다', e); }
+    try { S.t = TP[0] + 1; GL = await studio(); GL.frame(0, 0); $('#bg').classList.add('on'); $('#gl').classList.add('on'); addEventListener('resize', () => { sizeFx(); GL.layout(); GL.frame(0, 0); }); } catch (e) { console.warn('배경을 그리지 못했습니다', e); }
     for (const [sec, K] of [['.hero', 0], ['.contact', 1]]) {      /* 멈춰 선 낙타 */
       const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 640; c.height = K ? 330 : 520; c.className = 'still'; c.setAttribute('aria-hidden', 'true');
       g.translate(225, c.height - 12); g.scale(500, -500); g.fillStyle = g.strokeStyle = '#000'; camel(g, .1, K, 1, true); $(sec).append(c);
@@ -975,11 +1001,11 @@ async function start() {
     const keep = S.t; if (tl) { tl.progress(0).kill(); st.kill(); gsap.set('#stage *', { clearProps: 'transform,opacity,clipPath,translate,rotate,scale' }); }
     sizeFx(); measure(); film.style.height = `${(END + 1) * S.sH}px`; tl = buildTimeline();
     tl.eventCallback('onUpdate', () => { S.t = tl.time(); sync(); });
-    st = ScrollTrigger.create({ trigger: film, start: 'top top', end: 'bottom bottom', scrub: .35, animation: tl });
+    st = ScrollTrigger.create({ trigger: film, start: 'top top', end: 'bottom bottom', scrub: true, animation: tl });
     ScrollTrigger.refresh(); tl.time(keep); S.t = keep; sync(); lastX = null;
   };
   build();
-  if (window.Lenis) { lenis = new Lenis({ lerp: .09, smoothWheel: true, wheelMultiplier: .95 }); lenis.on('scroll', ScrollTrigger.update); }
+  if (window.Lenis) { lenis = new Lenis({ lerp: .13, smoothWheel: true }); lenis.on('scroll', ScrollTrigger.update); }
   const yOf = t => t / END * (film.offsetHeight - S.sH);
   const goTo = id => { const t = { home: 0, work: TP[0] + 1.12, stack: TS + 1.45, about: TA + .35, contact: END }[id]; const y = yOf(t); lenis ? lenis.scrollTo(y, { duration: 2.2, easing: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2 }) : scrollTo(0, y); };
   $$('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); goTo(a.dataset.go); history.replaceState(null, '', '#' + a.dataset.go); }));
@@ -988,17 +1014,17 @@ async function start() {
   let tx = 0, ty = 0; if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { tx = e.clientX / S.W * 2 - 1; ty = e.clientY / S.H * 2 - 1; }, { passive: true });
   let rw = innerWidth, rh = innerHeight, rt; addEventListener('resize', () => { if (innerWidth === rw && S.mob && Math.abs(innerHeight - rh) < 140) return; clearTimeout(rt); rt = setTimeout(() => { rw = innerWidth; rh = innerHeight; build(); GL && GL.layout(); }, 160); });
 
-  let last = performance.now(), sig = '', slow = 0, cnt = 0;
+  let last = performance.now(), slow = 0, cnt = 0;
   gsap.ticker.lagSmoothing(0);
   gsap.ticker.add(() => {
     const now = performance.now(), raw = now - last, dt = Math.min(.05, raw / 1000); last = now; lenis && lenis.raf(now);
     S.mx += (tx - S.mx) * .05; S.my += (ty - S.my) * .05; drawFx(now / 1000);
     if (GL) {
-      const cur = PAGES.find(q => S.t >= q.b && S.t <= q.c), live = (S.t < TP[0] || S.t > TC), k = `${S.t.toFixed(4)}|${S.mx.toFixed(3)}|${S.my.toFixed(3)}|${S.W}|${S.H}|${S.intro.toFixed(3)}`;
-      if (!cur && (live || k !== sig)) { GL.frame(now / 1000, dt); sig = k; slow += raw; if (++cnt >= 50) { if (slow / cnt > 27 && GL.dpr > .75 && !window.__still) GL.lower(); slow = cnt = 0; } }
+      const covered = PAGES.some(q => S.t >= q.b && S.t <= q.c);
+      if (GL.frame(now / 1000, dt, covered)) { slow += raw; if (++cnt >= 50) { if (slow / cnt > 27 && GL.dpr > .75 && !window.__still) GL.lower(); slow = cnt = 0; } }
     }
   });
-  try { GL = await studio(); GL.layout(); $('#gl').classList.add('on'); } catch (e) { console.warn('입체 배경 없이 계속합니다', e); root.classList.add('nogl'); }
+  try { GL = await studio(); GL.layout(); $('#bg').classList.add('on'); $('#gl').classList.add('on'); } catch (e) { console.warn('입체 배경 없이 계속합니다', e); root.classList.add('nogl'); }
   gsap.to(S, { intro: 1, duration: 2.1, ease: 'none', delay: .15 });
   if (location.hash.length > 1 && $('.nav [data-go="' + location.hash.slice(1) + '"]')) setTimeout(() => goTo(location.hash.slice(1)), 300);
   window.__film = { S, yOf, T: { TP, TS, TA, TC, END } };
